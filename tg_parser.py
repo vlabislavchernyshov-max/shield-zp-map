@@ -69,7 +69,8 @@ LOG_SKIPPED_FILE = BASE_DIR / "skipped_posts.log"
 LOG_NO_TYPE_WITH_LOC = True
 LOG_NO_TYPE_GENERIC = False
 MATCHER_RELOAD_SEC = 1800
-CHANNEL_CONTEXT_TTL_SEC = 600
+CHANNEL_CONTEXT_TTL_SEC = 1200
+DEFAULT_COUNT_TYPE = os.getenv("DEFAULT_COUNT_TYPE", "Невідомий БпЛА").strip()
 
 APOSTROPHES = str.maketrans({"’": "'", "`": "'", "ʼ": "'", "‘": "'", "ˈ": "'"})
 
@@ -191,13 +192,17 @@ ACTIVE_THREAT_HINT_RE = re.compile(
     re.IGNORECASE,
 )
 
+COUNT_LOC_RE = re.compile(r"^\s*\d{1,2}\s+[a-zа-яіїєґ]", re.IGNORECASE)
+
 CONTINUATION_HINT_RE = re.compile(
     r"(?:\b(?:курсом|курс|заверта\w*|поверта\w*|розверта\w*|розворот\w*|"
+    r"відвер\w*|отвер\w*|знову|снова|повз|мимо|повтор\w*|пуск\w*|"
     r"далі|дальше|далее|переліт\w*|перелет\w*|підліт\w*|подлет\w*|кружля\w*|"
-    r"пряму\w*|летит\w*|летять|рухаєт\w*|рухаються|движет\w*|"
+    r"пряму\w*|летит\w*|летять|рухаєт\w*|рухаються|движет\w*|заход\w*|виход\w*|"
+    r"проліт\w*|пролет\w*|аеродром\w*|"
     r"напрям\w*|направлен\w*|в\s+бік|у\s+бік|в\s+сторону|у\s+сторону|"
     r"вектор|над|біля|возле|поряд|поруч)\b|"
-    r"^(?:на|до|в|у|к)\s+|→|->|=>)",
+    r"^(?:на|до|в|у|к)\s+|^\d{1,2}\s+[a-zа-яіїєґ]|→|->|=>)",
     re.IGNORECASE,
 )
 
@@ -549,6 +554,7 @@ def _parse_single_upsert(
     matcher: LocationMatcher,
     fallback_type: str | None = None,
     from_channel_ctx: bool = False,
+    from_default_count: bool = False,
 ) -> tuple[dict | None, tuple[str, str] | None]:
     explicit_type = detect_target_type(text)
     ttype = explicit_type or fallback_type
@@ -578,6 +584,7 @@ def _parse_single_upsert(
         "bearing": bearing,
         "raw": re.sub(r"\s+", " ", text).strip()[:160],
         "from_ctx": bool(from_channel_ctx and not explicit_type),
+        "from_default_count": bool(from_default_count and not explicit_type),
     }, None
 
 
@@ -608,7 +615,8 @@ def parse_message_events(
     lines = [ln.strip() for ln in cleaned.splitlines() if ln.strip()]
     events: list[dict] = []
     skips: list[tuple[str, str, str]] = []
-    carried_type: str | None = None
+    short_multiline_track = len(lines) <= 4 and all(len(ln.split()) <= 5 for ln in lines)
+    carried_type: str | None = channel_fallback_type if short_multiline_track else None
     pending_header_skip: tuple[str, str, str] | None = None
 
     if len(lines) > 1:
@@ -628,7 +636,26 @@ def parse_message_events(
                 continue
 
             explicit_t = detect_target_type(ln)
-            evt, skip = _parse_single_upsert(ln, matcher, fallback_type=carried_type)
+            ln_fallback = carried_type
+            ln_from_def = False
+            if (
+                not explicit_t
+                and not ln_fallback
+                and DEFAULT_COUNT_TYPE in TARGET_SPECS
+                and COUNT_LOC_RE.search(ln)
+                and len(ln.split()) <= 5
+                and matcher.find_all(ln)
+            ):
+                ln_fallback = DEFAULT_COUNT_TYPE
+                ln_from_def = True
+
+            evt, skip = _parse_single_upsert(
+                ln,
+                matcher,
+                fallback_type=ln_fallback,
+                from_channel_ctx=bool(ln_fallback and not explicit_t),
+                from_default_count=ln_from_def,
+            )
             if evt:
                 events.append(evt)
                 if explicit_t:
@@ -651,12 +678,35 @@ def parse_message_events(
         if events:
             return events, skips
 
-    use_ctx = bool(channel_fallback_type and CONTINUATION_HINT_RE.search(cleaned))
+    is_short_loc_ping = bool(
+        channel_fallback_type
+        and len(cleaned.split()) <= 5
+        and len(cleaned) <= 60
+        and matcher.find_all(cleaned)
+    )
+    use_ctx = bool(
+        channel_fallback_type
+        and (CONTINUATION_HINT_RE.search(cleaned) or is_short_loc_ping)
+    )
+    fallback_t = channel_fallback_type if use_ctx else None
+    from_default_count = False
+    if (
+        not fallback_t
+        and DEFAULT_COUNT_TYPE in TARGET_SPECS
+        and COUNT_LOC_RE.search(cleaned)
+        and not detect_target_type(cleaned)
+        and len(cleaned.split()) <= 5
+        and matcher.find_all(cleaned)
+    ):
+        fallback_t = DEFAULT_COUNT_TYPE
+        from_default_count = True
+
     evt, skip = _parse_single_upsert(
         cleaned,
         matcher,
-        fallback_type=channel_fallback_type if use_ctx else None,
-        from_channel_ctx=use_ctx,
+        fallback_type=fallback_t,
+        from_channel_ctx=bool(use_ctx or from_default_count),
+        from_default_count=from_default_count,
     )
     if evt:
         return [evt], []
@@ -755,7 +805,11 @@ async def process_parsed_event(pool: asyncpg.Pool, parsed: dict, channel: str) -
         spec = TARGET_SPECS[ttype]
         cat = spec["cat"]
         origin = parsed["origin"]
-        ctx_tag = " (ctx)" if parsed.get("from_ctx") else ""
+        ctx_tag = (
+            " (def)"
+            if parsed.get("from_default_count")
+            else (" (ctx)" if parsed.get("from_ctx") else "")
+        )
 
         candidates = await conn.fetch(
             """
@@ -991,7 +1045,7 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
                     for parsed in parsed_events:
                         try:
                             result = await process_parsed_event(pool, parsed, channel)
-                            if parsed["action"] == "upsert":
+                            if parsed["action"] == "upsert" and not parsed.get("from_default_count"):
                                 channel_last_ctx[channel] = (
                                     parsed["target_type"],
                                     time.monotonic(),
@@ -1053,7 +1107,14 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
 async def run_selftest(pool: asyncpg.Pool, matcher: LocationMatcher, write_db: bool = False):
     samples = [
         ("operatyvnohlep", "🟢Відбій тривоги для міста Для області зберігається небезпека @operatyvnohlep"),
+        ("eyes_everywhere_ua", "1 Долинське"),
         ("eyes_everywhere_ua", "На Космосі шахед летить на Піски\nПідписуйся на канал | Донат на ППО"),
+        ("eyes_everywhere_ua", "1 Червонодніпровка"),
+        ("eyes_everywhere_ua", "Біленьке"),
+        ("eyes_everywhere_ua", "Далі на Острів"),
+        ("eyes_everywhere_ua", "Відвернув на Мар’ївку"),
+        ("eyes_everywhere_ua", "Реактив з заходу курсом на Бабурку!"),
+        ("eyes_everywhere_ua", "Повторні пуски в напрямку Комишувахи/Щасливого"),
         ("eyes_everywhere_ua", "Завертає до Калинівки"),
         ("eyes_everywhere_ua", "По західному перетині курс північний"),
         ("eyes_everywhere_ua", "1 реактив в районі Малокатеринівки, кружляє."),
@@ -1078,7 +1139,7 @@ async def run_selftest(pool: asyncpg.Pool, matcher: LocationMatcher, write_db: b
             channel_fallback_type=ctx_map.get(ch),
         )
         for evt in events:
-            if evt["action"] == "upsert":
+            if evt["action"] == "upsert" and not evt.get("from_default_count"):
                 ctx_map[ch] = evt["target_type"]
             if write_db:
                 res = await process_parsed_event(pool, evt, ch)
@@ -1087,7 +1148,11 @@ async def run_selftest(pool: asyncpg.Pool, matcher: LocationMatcher, write_db: b
                 print(f"[{ch}] CLEAR scope={evt['scope']} loc={evt['loc']['name']} type={evt['target_type'] or 'все'}")
             else:
                 dest_s = f" -> {evt['dest']['name']}" if evt["dest"] else ""
-                ctx_s = " (ctx)" if evt.get("from_ctx") else ""
+                ctx_s = (
+                    " (def)"
+                    if evt.get("from_default_count")
+                    else (" (ctx)" if evt.get("from_ctx") else "")
+                )
                 print(f"[{ch}] UPSERT {evt['target_type']}{ctx_s} @ {evt['origin']['name']}{dest_s} (brg={evt['bearing']})")
         for reason, detail, snippet in skips:
             log_skipped(ch, reason, detail, snippet)
