@@ -68,12 +68,11 @@ LOG_SKIPPED_TO_CONSOLE = True
 LOG_SKIPPED_FILE = BASE_DIR / "skipped_posts.log"
 LOG_NO_TYPE_WITH_LOC = True
 LOG_NO_TYPE_GENERIC = False
-MATCHER_RELOAD_SEC = 1800  # автообновление алиасов из radar_db раз в 30 мин
-CHANNEL_CONTEXT_TTL_SEC = 600  # 10 минут памяти последней цели канала для коротких уточнений
+MATCHER_RELOAD_SEC = 1800
+CHANNEL_CONTEXT_TTL_SEC = 600
 
 APOSTROPHES = str.maketrans({"’": "'", "`": "'", "ʼ": "'", "‘": "'", "ˈ": "'"})
 
-# Параметры типов (совпадают с 18 SVG-иконками в index.html)
 TARGET_SPECS = {
     "Су-57":               {"cat": "air",       "prio": 10, "alt": 11800, "speed": 1400, "mode": "curve",     "radius_m": 28000, "merge_min": 12, "ttl_min": 15},
     "Су-35":               {"cat": "air",       "prio": 9,  "alt": 10500, "speed": 1250, "mode": "curve",     "radius_m": 28000, "merge_min": 12, "ttl_min": 15},
@@ -107,8 +106,8 @@ TYPE_RULES = [
     (
         "Реактивний БпЛА",
         r"(?:\bреактивн\w*\s+(?:бпла|шахед\w*|геран\w*|дрон\w*|мопед\w*|ціл\w*|цел\w*)|"
-        r"\bреактивн(?:ий|ій|е|є|і|а|ої|у|ою|ого|ому|им|их|іх|ый|ое|ые|ая|ой|ую|ым|ых)\b"
-        r"(?!\s+(?:артил|систем|залп|снаряд|вогн|огн|рсзв|рсзо|міномет|миномет|авіац|авиац|літак|самолет|двигун|двигател|бомб|ракет|удар|постріл|выстрел|пуск|обстріл|обстрел))|"
+        r"\bреактив(?:и|ів|а|у|ом|ами|ах|ов|ы|ых|чик\w*|н(?:ий|ій|е|є|і|а|ої|у|ою|ого|ому|им|их|іх|ый|ое|ые|ая|ой|ую|ым|ых))?\b"
+        r"(?!\s+(?:артил|систем|залп|снаряд|вогн|огн|рсзв|рсзо|міномет|миномет|авіац|авиац|літак|самолет|двигун|двигател|бомб|ракет|удар|постріл|выстрел|пуск|обстріл|обстрел|режим|тяг|струм|палив|топлив))|"
         r"\bshahed[\s-]?238\b|\bгерань[\s-]?[34]\b|\bджет[\s-]?бпла\b)",
     ),
     ("FPV-дрон", r"\b(?:fpv|фпв)\b"),
@@ -194,9 +193,10 @@ ACTIVE_THREAT_HINT_RE = re.compile(
 
 CONTINUATION_HINT_RE = re.compile(
     r"(?:\b(?:курсом|курс|заверта\w*|поверта\w*|розверта\w*|розворот\w*|"
-    r"далі|дальше|далее|переліт\w*|перелет\w*|пряму\w*|летит\w*|летять|"
-    r"рухаєт\w*|рухаються|движет\w*|напрям\w*|направлен\w*|в\s+бік|у\s+бік|"
-    r"в\s+сторону|у\s+сторону|вектор|над|біля|возле|поряд|поруч)\b|"
+    r"далі|дальше|далее|переліт\w*|перелет\w*|підліт\w*|подлет\w*|кружля\w*|"
+    r"пряму\w*|летит\w*|летять|рухаєт\w*|рухаються|движет\w*|"
+    r"напрям\w*|направлен\w*|в\s+бік|у\s+бік|в\s+сторону|у\s+сторону|"
+    r"вектор|над|біля|возле|поряд|поруч)\b|"
     r"^(?:на|до|в|у|к)\s+|→|->|=>)",
     re.IGNORECASE,
 )
@@ -261,7 +261,6 @@ def normalize_db_config(raw_url: str, default_ssl: bool = False) -> tuple[str, A
         elif val in ("true", "1", "require"):
             ssl_arg = "require"
 
-    # asyncpg не понимает часть libpq-параметров, которые добавляет Neon
     for bad_key in ("channel_binding", "target_session_attrs", "options"):
         qs.pop(bad_key, None)
 
@@ -307,7 +306,6 @@ def normalize_text(text: str) -> str:
 
 
 def generate_stems(word: str) -> list[str]:
-    """Стемы с учётом 'ь' (Мелітополь/Мелітополя) и чередования -ів <-> -ов- (Оріхів/Оріховом)."""
     if len(word) < 5:
         return []
     stems: list[str] = []
@@ -455,7 +453,6 @@ class LocationMatcher:
                         matched_len = 1
                         break
 
-            # Не путаем направления ("по західному перетині") с сёлами ("Західне")
             if matched and matched_len == 1 and self._is_directional_phrase(tokens, i):
                 matched = None
 
@@ -863,7 +860,6 @@ async def ttl_cleanup_loop(pool: asyncpg.Pool):
 
 
 async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | None = None):
-    """Запускает TTL-очистку, обновление алиасов и Telethon-слушатель (для локали и Render)."""
     def set_status(**kwargs: Any) -> None:
         if status_dict is not None:
             status_dict.update(kwargs)
@@ -1060,6 +1056,10 @@ async def run_selftest(pool: asyncpg.Pool, matcher: LocationMatcher, write_db: b
         ("eyes_everywhere_ua", "На Космосі шахед летить на Піски\nПідписуйся на канал | Донат на ППО"),
         ("eyes_everywhere_ua", "Завертає до Калинівки"),
         ("eyes_everywhere_ua", "По західному перетині курс північний"),
+        ("eyes_everywhere_ua", "1 реактив в районі Малокатеринівки, кружляє."),
+        ("eyes_everywhere_ua", "Третій підлітає по ТОТ в бік Василівки зі сходу"),
+        ("eyes_everywhere_ua", "1 реактив Лисогірка"),
+        ("eyes_everywhere_ua", "1 реактив Кам'янське"),
         ("eyes_everywhere_ua", "Реактивний на Михайло-Лукашеве"),
         ("gnilayachereha", "БпЛА в районі Пісків"),
         ("eyes_everywhere_ua", "Поточна обстановка:\n• Су-34 біля Мелітополя\n• Над Оріховом накрило артою"),
