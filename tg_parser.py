@@ -61,14 +61,14 @@ ZP_CITY = {
 }
 
 # Расширенная база локаций, районов, ориентиров и запорожского сленга.
-# Стороны света (північ/південь/схід/захід) намеренно исключены, чтобы не ломать ORIGIN_COMPASS.
+# Стороны света (північ/південь/схід/захід) и «русло» намеренно исключены.
 FALLBACK_LOCATIONS: list[dict[str, Any]] = [
     # === ЗАПОРОЖЬЕ: ЦЕНТР И ОБЩЕЕ ===
     {"name": "Запоріжжя", "lat": 47.8388, "lon": 35.1396, "priority": 95, "aliases": ["запоріжжя", "запорожье", "зп", "зпшечка", "центр", "центряк", "вознесенівський", "соборний", "соборка", "проспект", "україна", "універмаг", "інтурист", "амстор"]},
     {"name": "Фестивальна", "lat": 47.8385, "lon": 35.1380, "priority": 86, "aliases": ["фестивальна", "фест", "фестивалка"]},
     {"name": "Маяковського", "lat": 47.8442, "lon": 35.1255, "priority": 86, "aliases": ["маяковського", "маяк", "маяковка", "фонтан"]},
     {"name": "Райдуга", "lat": 47.8458, "lon": 35.1172, "priority": 86, "aliases": ["райдуга", "радуга", "каскад"]},
-    {"name": "Пушкіна", "lat": 47.8265, "lon": 35.1575, "priority": 86, "aliases": ["пушкіна", "цирк"]},
+    {"name": "Пушкіна", "lat": 47.8265, "lon": 35.1575, "priority": 86, "aliases": ["пушкіна", "цирк", "цирку", "цирком", "циркові"]},
     {"name": "Парк Перемоги", "lat": 47.8328, "lon": 35.1565, "priority": 85, "aliases": ["парк перемоги"]},
     {"name": "Славутич Арена", "lat": 47.8575, "lon": 35.0985, "priority": 86, "aliases": ["славутич арена", "славутич", "арена", "стадіон"]},
     {"name": "Соцмісто", "lat": 47.8572, "lon": 35.1025, "priority": 86, "aliases": ["соцмісто", "соцгород", "соц", "шостий", "6-й", "шосте селище"]},
@@ -76,7 +76,7 @@ FALLBACK_LOCATIONS: list[dict[str, Any]] = [
     {"name": "Лівий берег", "lat": 47.8360, "lon": 35.1780, "priority": 85, "aliases": ["лівий берег", "лівий", "левый", "ліве", "лівобережний", "лівобережжя"]},
     {"name": "Правий берег", "lat": 47.8680, "lon": 35.0580, "priority": 85, "aliases": ["правий берег", "правий", "правый", "праве", "правобережний", "правобережжя"]},
     {"name": "ЗТЗ", "lat": 47.8885, "lon": 35.0725, "priority": 86, "aliases": ["зтз", "зтр", "трансформаторний", "укрграфіт", "алюмінька", "алюмінієвий"]},
-    {"name": "Каховське водосховище", "lat": 47.7650, "lon": 35.1350, "priority": 82, "aliases": ["водосховище", "каховське водосховище", "каховське", "каховка", "затока", "акваторія", "русло"]},
+    {"name": "Каховське водосховище", "lat": 47.7650, "lon": 35.1350, "priority": 82, "aliases": ["водосховище", "каховське водосховище", "каховське", "каховка", "затока", "акваторія"]},
     {"name": "Річпорт", "lat": 47.8655, "lon": 35.0920, "priority": 86, "aliases": ["річпорт", "речпорт", "річковий порт", "порт", "порт леніна"]},
     {"name": "Олександрівський", "lat": 47.8165, "lon": 35.1740, "priority": 86, "aliases": ["олександрівський", "жовтневий", "уральські казарми", "уральські", "шкільна", "грязнова", "трампарк", "лахті"]},
     {"name": "Малий ринок", "lat": 47.8140, "lon": 35.1680, "priority": 87, "aliases": ["малий ринок", "малый рынок", "малого ринку", "на малому", "малий р-н", "аврора"]},
@@ -106,8 +106,8 @@ FALLBACK_LOCATIONS: list[dict[str, Any]] = [
 
     # === ХОРТИЦКИЙ, ДНЕПРОВСКИЙ, ЗАВОДСКИЙ, МОСТЫ ===
     {"name": "Бабурка", "lat": 47.8480, "lon": 35.0480, "priority": 90, "aliases": ["бабурка", "бабка", "бабур", "хортицький", "хортицький район", "хортицькой", "15 мкрн", "16 мкрн", "17 мкрн", "18 мкрн", "універсам", "ювілейний", "юбілейний", "нікопольський поворот", "хортицьке шосе", "задніпровська", "воронезька", "гудименка", "новгородська", "рубана", "ентузіастів"]},
-    {"name": "Село Бабурка", "lat": 47.8260, "lon": 34.9920, "priority": 94, "aliases": ["село бабурка", "бабурка село", "с.бабурка", "с бабурка", "стара бабурка"]},
-    {"name": "Кічкас", "lat": 47.8825, "lon": 35.1610, "priority": 90, "aliases": ["кічкас", "кичкас", "кіч", "кич", "павло-кічкас", "павло кічкас", "павлокічкас", "павлік", "павлик", "заводський", "заводський район", "демократична", "фінальна"]},
+    {"name": "Село Бабурка", "lat": 47.8260, "lon": 34.9920, "priority": 94, "aliases": ["село бабурка", "бабурка село", "с.бабурка", "с. бабурка", "с бабурка", "с бабурки", "с.бабурки", "села бабурка", "село бабурку", "стара бабурка"]},
+    {"name": "Кічкас", "lat": 47.8825, "lon": 35.1610, "priority": 90, "aliases": ["кічкас", "кичкас", "кіскас", "кискас", "кіч", "кич", "заводи", "заводів", "павло-кічкас", "павло кічкас", "павлокічкас", "павлік", "павлик", "заводський", "заводський район", "демократична", "фінальна"]},
     {"name": "Промзона", "lat": 47.8750, "lon": 35.1650, "priority": 86, "aliases": ["промзона", "пром", "промка", "північне шосе", "абразивний", "кремній"]},
     {"name": "Запоріжсталь", "lat": 47.8720, "lon": 35.1680, "priority": 86, "aliases": ["запоріжсталь", "запорожсталь", "дсс", "дніпроспецсталь", "вогнетрив", "запоріжвогнетрив"]},
     {"name": "Бородінський", "lat": 47.8920, "lon": 35.0580, "priority": 90, "aliases": ["бородінський", "бородинский", "бородок", "борік", "борик", "бородос", "бородінка", "бородинка", "континент", "ладозька", "каховська"]},
@@ -117,7 +117,7 @@ FALLBACK_LOCATIONS: list[dict[str, Any]] = [
     {"name": "ДніпроГЕС", "lat": 47.8692, "lon": 35.0875, "priority": 92, "aliases": ["дніпрогес", "днепрогес", "дгес", "гребля", "гес", "плотіна", "плотина", "дамба"]},
     {"name": "Мости Преображенського", "lat": 47.8152, "lon": 35.1068, "priority": 87, "aliases": ["мости преображенського", "преображенського", "преображенські", "старий міст", "міст преображенського"]},
     {"name": "Вантовий міст", "lat": 47.8315, "lon": 35.0985, "priority": 87, "aliases": ["вантовий міст", "вантовий", "ванти", "новий міст", "нові мости", "мости", "міст"]},
-    {"name": "Арочний міст", "lat": 47.8468, "lon": 35.0685, "priority": 87, "aliases": ["арочний міст", "арочний", "арка"]},
+    {"name": "Арочний міст", "lat": 47.8468, "lon": 35.0685, "priority": 87, "aliases": ["арочний міст", "арочний", "арковий", "аркового", "арка"]},
     {"name": "Хортиця", "lat": 47.8180, "lon": 35.0820, "priority": 88, "aliases": ["хортиця", "хортица", "острів"]},
     {"name": "Верхня Хортиця", "lat": 47.8320, "lon": 35.0520, "priority": 90, "aliases": ["верхня хортиця", "верхняя хортица", "вх"]},
     {"name": "Нижня Хортиця", "lat": 47.7680, "lon": 35.0720, "priority": 92, "aliases": ["нх", "н.х", "н х", "нижня хортиця", "нижняя хортица"]},
@@ -203,7 +203,7 @@ FALLBACK_LOCATIONS: list[dict[str, Any]] = [
     {"name": "Лук'янівське", "lat": 47.5950, "lon": 35.4350, "priority": 82, "aliases": ["лук'янівське", "лукьяновское"]},
     {"name": "Павлівка", "lat": 47.6120, "lon": 35.4820, "priority": 82, "aliases": ["павлівка", "павловка"]},
     {"name": "Новояковлівка", "lat": 47.6380, "lon": 35.4950, "priority": 82, "aliases": ["новояковлівка", "новояковлевка"]},
-    {"name": "Василівка", "lat": 47.4367, "lon": 35.2800, "priority": 88, "aliases": ["василівка", "васильевка", "васілівка", "вася"]},
+    {"name": "Василівка", "lat": 47.4367, "lon": 35.2800, "priority": 88, "aliases": ["василівка", "васильевка", "васілівка", "василевка", "василевке", "василевки", "вася"]},
     {"name": "Пришиб", "lat": 47.2740, "lon": 35.3230, "priority": 84, "aliases": ["пришиб"]},
     {"name": "Зелений Гай", "lat": 47.4150, "lon": 35.3550, "priority": 82, "aliases": ["зелений гай", "зеленый гай"]},
     {"name": "Дніпрорудне", "lat": 47.3766, "lon": 34.9781, "priority": 86, "aliases": ["дніпрорудне", "днепрорудное"]},
@@ -348,8 +348,8 @@ _RAW_STOP_PLACE_WORDS = (
     "аеродром", "моніторинг", "увага", "терміново", "локаційно",
     "невідомий", "невстановлений", "неустановленный",
     "вбік", "йде", "іде", "йдуть", "ідуть", "идет", "идут",
-    "повернув", "розвернув", "проходить", "пролітає", "фіксується",
-    "тримає", "заходить", "виходить",
+    "повернув", "розвернув", "проходить", "пролітає", "фіксується", "фіксукться",
+    "тримає", "заходить", "виходить", "русло", "руслом",
     "тот", "то", "т", "о", "тимчасово", "окупован", "окупованої",
     "окуповану", "окупованих", "окуповані", "смт", "пгт", "село", "сел",
     "місто", "нп", "гор", "с", "м",
@@ -384,7 +384,7 @@ TARGET_SPECS = {
     "Реактивний БпЛА":     {"cat": "uav",       "prio": 9,  "alt": 2400,  "speed": 520,  "mode": "direct", "radius_m": 16000, "merge_min": 9,  "ttl_min": 14, "db_km": 110.0},
     "FPV-дрон":            {"cat": "uav",       "prio": 8,  "alt": 140,   "speed": 95,   "mode": "direct", "radius_m": 4500,  "merge_min": 5,  "ttl_min": 8,  "db_km": 25.0},
     "Ланцет":              {"cat": "uav",       "prio": 8,  "alt": 600,   "speed": 130,  "mode": "direct", "radius_m": 7000,  "merge_min": 7,  "ttl_min": 10, "db_km": 35.0},
-    "БпЛА Молнія":         {"cat": "uav",       "prio": 8,  "alt": 450,   "speed": 110,  "mode": "direct", "radius_m": 7500,  "merge_min": 6,  "ttl_min": 10, "db_km": 35.0},
+    "БпЛА Молнія":         {"cat": "uav",       "prio": 8,  "alt": 450,   "speed": 110,  "mode": "direct", "radius_m": 5500,  "merge_min": 6,  "ttl_min": 10, "db_km": 35.0},
     "Розвідувальний БпЛА": {"cat": "uav",       "prio": 8,  "alt": 3200,  "speed": 115,  "mode": "direct", "radius_m": 11500, "merge_min": 12, "ttl_min": 20, "db_km": 75.0},
     "Шахед":               {"cat": "uav",       "prio": 7,  "alt": 1100,  "speed": 185,  "mode": "direct", "radius_m": 13000, "merge_min": 10, "ttl_min": 18, "db_km": 75.0},
     "Невідомий БпЛА":      {"cat": "uav",       "prio": 3,  "alt": 900,   "speed": 150,  "mode": "direct", "radius_m": 13000, "merge_min": 10, "ttl_min": 15, "db_km": 75.0},
@@ -466,6 +466,8 @@ TYPE_RULES = [
 PROMO_LINE_RE = re.compile(
     r"(?:підписуй\w*|підписат\w*|подписывай\w*|подписат\w*|надіслати\s+новину|"
     r"прислать\s+новость|запропонувати\s+новину|реквізит\w*|банка\s*:|"
+    r"чуєте\s*/\s*бачите|пишіть\s+[ву]\s+бот|надсилайте\s+в\s+наш\s+бот|"
+    r"оченята|дякуємо\s+кожному|пишаємося\s+тим|надихаєте\s+нас|отримали\s+від\s+вас|"
     r"\bдонат\w*|\bзбір\b|\bсбор\b|\bреклам\w*|t\.me/|https?://)",
     re.IGNORECASE,
 )
@@ -476,15 +478,16 @@ PROMO_TAIL_RE = re.compile(
 MENTION_RE = re.compile(r"@[A-Za-z0-9_]{3,}")
 
 LIVE_FLIGHT_RE = re.compile(
-    r"(?:летит\w*|летять|пряму[єють]+|руха[єють]+\w*|курс(?:ом)?\s+на|пуск\w*|наближа[єють]+|\b(?:йде|іде|йдуть|ідуть|идет|идут)\b)",
+    r"(?:летит\w*|летять|пряму[єють]+|руха[єють]+\w*|курс(?:ом)?\s+(?:на|до)|пуск\w*|наближа[єють]+|\b(?:йде|іде|йдуть|ідуть|идет|идут)\b)",
     re.IGNORECASE,
 )
 EXPLICIT_MOVE_RE = re.compile(
     r"(?:\b(?:йде|іде|йдуть|ідуть|идет|идут|летит\w*|летять|пряму\w*|руха\w*|движет\w*|"
-    r"трима[єють]+\s+курс|поверну\w*|розверну\w*|заверта\w*|проліта\w*|пролета\w*|"
+    r"трима[єють]+\s+курс|поверну\w*|розверну\w*|заверта\w*|доверта\w*|доверну\w*|"
+    r"виліз\w*|вылез\w*|проліта\w*|пролета\w*|"
     r"проходит\w*|проходить|переліт\w*|перелет\w*|підліта\w*|подлета\w*|заход\w*|виход\w*|"
-    r"фіксуєт\w*|фиксирует\w*|кружля\w*|барражу\w*|баражу\w*|висит\w*|завис\w*)\b|"
-    r"\b(?:у\s+бік|в\s+бік|вбік|в\s+сторону|у\s+сторону|курс(?:ом)?\s+на|в\s+напрямку|у\s+напрямку)\b|→|->|=>)",
+    r"фіксу[єк]т\w*|фиксирует\w*|кружля\w*|барражу\w*|баражу\w*|висит\w*|завис\w*)\b|"
+    r"\b(?:у\s+бік|в\s+бік|вбік|в\s+сторону|у\s+сторону|курс(?:ом)?\s+(?:на|до)|в\s+напрямку|у\s+напрямку)\b|→|->|=>)",
     re.IGNORECASE,
 )
 NOISE_RE = re.compile(
@@ -503,7 +506,8 @@ SUMMARY_RE = re.compile(
 # Без «приліт», «вибух», «знижує» и «бездіє», чтобы не удалять активные цели.
 CLEAR_RE = re.compile(
     r"(?:відбій|отбой|локаційно\s+чисто|локационно\s+чисто|\bчисто\b(?!\s+неб)|"
-    r"не\s+фіксуєт\w*|не\s+фиксирует\w*|не\s+спостерігаєт\w*|"
+    r"без\s+(?:подальш\w*\s+)?фіксац\w*|"
+    r"не\s+фіксу[єк]т\w*|не\s+фиксирует\w*|не\s+спостерігаєт\w*|"
     r"\bзник\w*|\bпропа\w*\s+з\s+радар\w*|\bвпа(?:в|ло|ли)\b|\bупал\w*\b|"
     r"\bзбит[оаі]?\b|\bзбили\b|\bсбит[оаы]?\b|\bсбили\b|"
     r"\bмінус\b|\bминус\b|\bліквідован\w*|\bликвидирован\w*|"
@@ -535,7 +539,7 @@ ACTIVE_THREAT_HINT_RE = re.compile(
     r"(?:\bще\s+(?:\d+|один|одна|кілька|несколько)\b|\bінш[іи]\b|\bдругие\b|"
     r"\bлетить\b|\bлетять\b|\bлетит\b|\bлетят\b|\bпрямує\b|\bпрямують\b|"
     r"\bйде\b|\bіде\b|\bйдуть\b|\bідуть\b|\bидет\b|\bидут\b|"
-    r"\bрухаєт\w*\b|\bдвижет\w*\b|\bкурсом\s+на\b|\bзалишаєт\w*\s+в\s+повітр)",
+    r"\bрухаєт\w*\b|\bдвижет\w*\b|\bкурсом\s+(?:на|до)\b|\bзалишаєт\w*\s+в\s+повітр)",
     re.IGNORECASE,
 )
 
@@ -565,12 +569,14 @@ COUNT_LOC_RE = re.compile(
 )
 
 CONTINUATION_HINT_RE = re.compile(
-    r"(?:\b(?:курсом|курс|трима\w*|заверта\w*|поверта\w*|поверну\w*|розверта\w*|розверну\w*|розворот\w*|"
-    r"відворот\w*|відвер\w*|отвер\w*|знову|снова|повз|мимо|повтор\w*|пуск\w*|"
+    r"(?:\b(?:курсом|курс|трима\w*|заверта\w*|доверта\w*|доверну\w*|поверта\w*|поверну\w*|"
+    r"розверта\w*|розверну\w*|розворот\w*|відворот\w*|відвер\w*|отвер\w*|"
+    r"знову|снова|повз|мимо|повтор\w*|пуск\w*|виліз\w*|вылез\w*|"
     r"далі|дальше|далее|переліт\w*|перелет\w*|підліт\w*|подлет\w*|"
     r"кружля\w*|крутит\w*|барражу\w*|баражу\w*|висит\w*|завис\w*|маневр\w*|"
     r"пряму\w*|летит\w*|летять|руха\w*|движет\w*|йде|іде|йдуть|ідуть|идет|идут|"
-    r"заход\w*|виход\w*|проліт\w*|пролет\w*|проходит\w*|проходить|фіксуєт\w*|фиксирует\w*|аеродром\w*|назад|"
+    r"заход\w*|виход\w*|проліт\w*|пролет\w*|проходит\w*|проходить|"
+    r"фіксу[єк]т\w*|фиксирует\w*|акустик\w*|акустичн\w*|аеродром\w*|назад|"
     r"напрям\w*|направлен\w*|в\s+бік|у\s+бік|вбік|в\s+сторону|у\s+сторону|"
     r"вектор|над|біля|возле|поряд|поруч)\b|"
     r"^(?:на|до|в|у|к)\s+|"
@@ -579,7 +585,7 @@ CONTINUATION_HINT_RE = re.compile(
 )
 
 STRONG_DIR_SPLIT_RE = re.compile(
-    r"(?:\b(?:курсом\s+на|курс\s+на|в\s+напрямку|у\s+напрямку|напрямок|"
+    r"(?:\b(?:курс(?:ом)?\s+(?:на|до)|курсом(?=\s+(?:т\.?о\.?\s+|тот\s+|с\.?\s+|смт\.?\s+|м\.?\s+)?[а-яіїєґa-z'’-]{3,})|в\s+напрямку|у\s+напрямку|напрямок|"
     r"в\s+сторону|у\s+сторону|в\s+бік|у\s+бік|вбік|пряму[єють]+\s+(?:на|до)|"
     r"летит\w*\s+(?:на|до|к|в)|летять\s+(?:на|до)|руха[єють]+\w*\s+(?:на|до)|"
     r"движет\w*\s+(?:на|к|в)|(?:йде|іде|йдуть|ідуть|идет|идут)\s+(?:на|до|к|в)|вектор\s+на)\b|"
@@ -587,8 +593,10 @@ STRONG_DIR_SPLIT_RE = re.compile(
     re.IGNORECASE,
 )
 WEAK_DIR_SPLIT_RE = re.compile(r"\b(?:на|до)\b", re.IGNORECASE)
+# Без голого "с ", чтобы не ломать "с Плавні" (= село Плавні).
 REVERSE_ORIGIN_RE = re.compile(
-    r"\b(?:з|із|зі|від|от)\s+(?:району|район[ау]|боку|сторони|стороны)?\s*",
+    r"(?<![а-яіїєґa-z])(?:(?:з|із|зі|від|от)(?:\s*[-–—]?\s*(?:під|за))?|с\s*[-–—]?\s*(?:під|под))\s+"
+    r"(?:(?:східн|західн|північн|південн)\w*\s+)?(?:околиц\w*\s+|окраїн\w*\s+|району\s+|район[ау]\s+|боку\s+|сторони\s+|стороны\s+)?",
     re.IGNORECASE,
 )
 STATIC_POS_PREFIX_RE = re.compile(
@@ -596,14 +604,14 @@ STATIC_POS_PREFIX_RE = re.compile(
     re.IGNORECASE,
 )
 MISSING_LOC_CAND_RE = re.compile(
-    r"(?:на|до|через|біля|над|район[іу]?|курсом\s+на|у\s+бік|в\s+бік)\s+"
+    r"(?:на|до|через|біля|над|район[іу]?|курс(?:ом)?\s+(?:на|до)|у\s+бік|в\s+бік)\s+"
     r"(?:т\.?о\.?\s+|тот\s+|смт\.?\s+|с\.?\s+|м\.?\s+)?([а-яіїєґa-z'’-]{4,24})",
     re.IGNORECASE,
 )
 
 ORIGIN_COMPASS = [
     (r"(?:зі|з|із)\s+сходу", 90, "зі сходу"),
-    (r"(?:з|із)\s+півдня", 180, "з півдня"),
+    (r"(?:з|із)\s+(?:півдня|підвня)", 180, "з півдня"),
     (r"(?:з|із)\s+півночі", 0, "з півночі"),
     (r"(?:із|з)\s+заходу", 270, "із заходу"),
 ]
@@ -746,6 +754,14 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     dlat, dlon = rlat2 - rlat1, rlon2 - rlon1
     a = math.sin(dlat / 2) ** 2 + math.cos(rlat1) * math.cos(rlat2) * math.sin(dlon / 2) ** 2
     return 6371.0 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+def _is_rear_city_launch(lat: float, lon: float) -> bool:
+    """Блокирует подстановку Запорожья или Днепра как точки вражеского пуска."""
+    return (
+        haversine_km(lat, lon, ZP_CITY["lat"], ZP_CITY["lon"]) < 25.0
+        or haversine_km(lat, lon, 48.4647, 35.0462) < 45.0
+    )
 
 
 def calc_bearing(lat1: float, lon1: float, lat2: float, lon2: float) -> int:
@@ -1062,8 +1078,8 @@ def _split_origin_dest(
     """
     Возвращает (origin, dest, loc_is_dest).
     Корректно разбирает:
-      - «A -> B», «A на B», «A курсом на B»
-      - обратный порядок «КАБ на Оріхів з Токмака» -> (Токмак, Оріхів, False)
+      - «A -> B», «A на B», «A курс до B», «A курсом B»
+      - обратный порядок «КАБ на Оріхів з-під Токмака» -> (Токмак, Оріхів, False)
       - одиночную точку назначения «Пуски КАБ на Оріхів» -> (Оріхів, None, True)
       - статичную позицию через тире «БпЛА — над Бабуркою» -> (Бабурка, None, False)
     """
@@ -1357,12 +1373,16 @@ def parse_message_events(
 
     if multi_item:
         for blk in blocks:
+            if normalize_text(blk) in ("вибух", "вибухи", "взрыв", "взрывы"):
+                continue
+
+            has_upsert = any(e["action"] == "upsert" for e in events)
             blk_clear, blk_clear_skip = _try_parse_clear(
                 blk,
                 matcher,
                 fallback_loc=reply_origin,
                 fallback_type=reply_type,
-                fallback_target_ids=None,
+                fallback_target_ids=(reply_tids if not has_upsert else None),
             )
             if blk_clear:
                 if pending_header_skip:
@@ -1374,6 +1394,16 @@ def parse_message_events(
                 events.append(blk_clear)
                 continue
             if blk_clear_skip:
+                if has_upsert and blk_clear_skip[0] == "CLEAR_NO_LOC":
+                    last_idx = max(i for i, e in enumerate(events) if e["action"] == "upsert")
+                    last_up = events[last_idx]
+                    events[last_idx] = {
+                        "action": "clear",
+                        "scope": "loc",
+                        "loc": last_up["origin"],
+                        "target_type": last_up["target_type"],
+                    }
+                    continue
                 if pending_header_skip:
                     skips.append(pending_header_skip)
                     pending_header_skip = None
@@ -1493,7 +1523,7 @@ def resolve_reply_chain(
     tg_msg_cache: dict[tuple[int, int], dict[str, Any]],
     chat_id: int,
     reply_to_id: int | None,
-    max_depth: int = 10,
+    max_depth: int = 15,
 ) -> dict[str, Any]:
     result: dict[str, Any] = {"type": None, "origin": None, "dest": None, "target_ids": []}
     cur_id = reply_to_id
@@ -1680,13 +1710,16 @@ async def find_active_air_launch(
     except Exception:
         return None
     for r in rows:
-        dkm = haversine_km(float(r["lat"]), float(r["lon"]), dest_loc["lat"], dest_loc["lon"])
+        rlat, rlon = float(r["lat"]), float(r["lon"])
+        if _is_rear_city_launch(rlat, rlon):
+            continue
+        dkm = haversine_km(rlat, rlon, dest_loc["lat"], dest_loc["lon"])
         if 5.0 <= dkm <= 160.0:
             return {
                 "location_id": None,
                 "name": r["target_type"],
-                "lat": float(r["lat"]),
-                "lon": float(r["lon"]),
+                "lat": rlat,
+                "lon": rlon,
                 "priority": 80,
             }
     return None
@@ -1970,7 +2003,7 @@ async def process_parsed_event(
                 launch_origin_hint["lat"], launch_origin_hint["lon"],
                 origin["lat"], origin["lon"],
             )
-            if 5.0 <= dist_km <= 160.0:
+            if 5.0 <= dist_km <= 160.0 and not _is_rear_city_launch(launch_origin_hint["lat"], launch_origin_hint["lon"]):
                 spawn_origin = launch_origin_hint
                 spawn_dest = origin
                 auto_brg = calc_bearing(
@@ -2111,11 +2144,11 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
             msg_hash_order.append(msg_key)
         msg_text_hashes[msg_key] = txt_hash
 
-        # Догружаем цепочку reply до 6 уровней вверх, если родительского поста нет в кэше.
+        # Догружаем цепочку reply до 10 уровней вверх, если родительского поста нет в кэше.
         if reply_to_id and (chat_id, int(reply_to_id)) not in tg_msg_cache and fetch_reply_cb is not None:
             try:
                 cur_msg = await asyncio.wait_for(fetch_reply_cb(), timeout=3.0)
-                for _ in range(6):
+                for _ in range(10):
                     if not cur_msg:
                         break
                     p_clean = clean_message_text(getattr(cur_msg, "raw_text", "") or "")
@@ -2190,7 +2223,12 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
 
         if explicit_t and not CLEAR_RE.search(cleaned):
             channel_last_ctx[channel] = (explicit_t, ctx_ts)
-            if TARGET_SPECS[explicit_t]["cat"] == "air" and cache_orig and not cache_loc_is_dest:
+            if (
+                TARGET_SPECS[explicit_t]["cat"] == "air"
+                and cache_orig
+                and not cache_loc_is_dest
+                and not _is_rear_city_launch(cache_orig["lat"], cache_orig["lon"])
+            ):
                 channel_last_launch[channel] = (cache_orig, ctx_ts)
 
         cache_type = explicit_t or reply_ctx.get("type")
@@ -2204,6 +2242,9 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
 
         for parsed in parsed_events:
             try:
+                if is_edit and parsed["action"] == "clear" and edit_tids and parsed.get("scope") == "loc":
+                    parsed = {**parsed, "scope": "ids", "target_ids": edit_tids}
+
                 pref_ids = (
                     edit_tids
                     if is_edit
@@ -2223,6 +2264,8 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
                             launch_hint = lh[0]
                         elif cat == "missile":
                             launch_hint = await find_active_air_launch(pool, parsed["origin"], evt_naive)
+                    if launch_hint and _is_rear_city_launch(launch_hint["lat"], launch_hint["lon"]):
+                        launch_hint = None
 
                 result, tid = await process_parsed_event(
                     pool,
@@ -2245,9 +2288,19 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
                     if not parsed.get("from_default_count") and not parsed.get("from_move_fallback"):
                         channel_last_ctx[channel] = (parsed["target_type"], ctx_ts)
                     t_cat = TARGET_SPECS[parsed["target_type"]]["cat"]
-                    if t_cat == "air" and parsed.get("origin") and not parsed.get("loc_is_dest"):
+                    if (
+                        t_cat == "air"
+                        and parsed.get("origin")
+                        and not parsed.get("loc_is_dest")
+                        and not _is_rear_city_launch(parsed["origin"]["lat"], parsed["origin"]["lon"])
+                    ):
                         channel_last_launch[channel] = (parsed["origin"], ctx_ts)
-                    elif t_cat in ("missile", "artillery") and parsed.get("dest") and not parsed.get("loc_is_dest"):
+                    elif (
+                        t_cat in ("missile", "artillery")
+                        and parsed.get("dest")
+                        and not parsed.get("loc_is_dest")
+                        and not _is_rear_city_launch(parsed["origin"]["lat"], parsed["origin"]["lon"])
+                    ):
                         channel_last_launch[channel] = (parsed["origin"], ctx_ts)
                 elif parsed["action"] == "clear":
                     ctype = parsed.get("target_type")
@@ -2357,7 +2410,13 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
                             if ht and not CLEAR_RE.search(h_clean) and age_s <= CHANNEL_CONTEXT_TTL_SEC:
                                 channel_last_ctx[ch_name] = (ht, time.monotonic() - max(0.0, age_s))
                                 h_orig, _, h_is_dest = _split_origin_dest(h_clean, matcher_box["matcher"])
-                                if TARGET_SPECS[ht]["cat"] == "air" and h_orig and not h_is_dest and age_s <= LAUNCH_CONTEXT_TTL_SEC:
+                                if (
+                                    TARGET_SPECS[ht]["cat"] == "air"
+                                    and h_orig
+                                    and not h_is_dest
+                                    and not _is_rear_city_launch(h_orig["lat"], h_orig["lon"])
+                                    and age_s <= LAUNCH_CONTEXT_TTL_SEC
+                                ):
                                     channel_last_launch[ch_name] = (h_orig, time.monotonic() - max(0.0, age_s))
                             elif OFFICIAL_CLEAR_RE.search(h_clean) and not ht and age_s <= CHANNEL_CONTEXT_TTL_SEC:
                                 channel_last_ctx.pop(ch_name, None)
@@ -2456,18 +2515,24 @@ async def run_selftest(pool: asyncpg.Pool, matcher: LocationMatcher, write_db: b
     samples = [
         ("eyes_everywhere_ua", "1 Су-34 в районі Токмака", False),
         ("eyes_everywhere_ua", "Пуски КАБ на Оріхів", False),
-        ("eyes_everywhere_ua", "КАБ на Гуляйполе з Полог", False),
+        ("eyes_everywhere_ua", "КАБ на Оріхів з-під Токмака", False),
+        ("eyes_everywhere_ua", "Ще пуск КАБів зі східних околиць Токмаку в напрямку Оріхів", False),
         ("eyes_everywhere_ua", "2хКАБ на Степногірськ", False),
         ("eyes_everywhere_ua", "Реактивний з Донеччини на Пологи", False),
         ("eyes_everywhere_ua", "1реактив курсом на бородок", False),
-        ("eyes_everywhere_ua", "1 ТОТ Плавні", False),
-        ("eyes_everywhere_ua", "1 шахед над Лисогіркою", False),
-        ("eyes_everywhere_ua", "Курсом на Бабурку", True),
-        ("eyes_everywhere_ua", "Йде у бік т.о. Василівки", False),
+        ("eyes_everywhere_ua", "Акустика Молнії в районі Цирку", False),
+        ("eyes_everywhere_ua", "Поки фіксукться від ГЕС на Арковий", True),
+        ("eyes_everywhere_ua", "Заводи/Кічкас", True),
+        ("eyes_everywhere_ua", "1-Шевчик", True),
+        ("eyes_everywhere_ua", "Молнія над руслом повз Кушугум на Балабине", False),
+        ("eyes_everywhere_ua", "Молнія руслом з підвня на Розумівку", False),
+        ("eyes_everywhere_ua", "Підлітає Василівки курс до Вищетарасівки (Дніпропетровщина)", False),
+        ("eyes_everywhere_ua", "Довертає курсом Мар'ївки", True),
+        ("eyes_everywhere_ua", "Далі курсом до с.Бабурка", True),
+        ("eyes_everywhere_ua", "Без фіксації, уважно деякий час", True),
+        ("eyes_everywhere_ua", "Кушугум ФПВ в бік Балабине\n...\nне фіксується.", False),
+        ("eyes_everywhere_ua", "Акустика Дослідна/Піски\n\nВибух", True),
         ("eyes_everywhere_ua", "БпЛА — над Бабуркою", False),
-        ("eyes_everywhere_ua", "Над Космосом збито 1 шахед, ще 2 летять на центр", False),
-        ("eyes_everywhere_ua", "Всього 3 шахеди на Запоріжжя", False),
-        ("eyes_everywhere_ua", "Швидкісний БпЛА висота 1500 м біля Дослідної", False),
         ("eyes_everywhere_ua", "1 шахед вздовж Дніпра на Біленьке", False),
         ("eyes_everywhere_ua", "Внаслідок атаки пошкоджено будинок у Запоріжжі", False),
     ]
@@ -2490,7 +2555,11 @@ async def run_selftest(pool: asyncpg.Pool, matcher: LocationMatcher, write_db: b
                 last_reply[ch] = {"type": evt["target_type"], "origin": evt["origin"], "dest": evt["dest"], "target_ids": []}
                 if not evt.get("from_default_count") and not evt.get("from_move_fallback"):
                     ctx_map[ch] = evt["target_type"]
-                if TARGET_SPECS[evt["target_type"]]["cat"] == "air" and not evt.get("loc_is_dest"):
+                if (
+                    TARGET_SPECS[evt["target_type"]]["cat"] == "air"
+                    and not evt.get("loc_is_dest")
+                    and not _is_rear_city_launch(evt["origin"]["lat"], evt["origin"]["lon"])
+                ):
                     launch_map[ch] = evt["origin"]
             if write_db:
                 hint = launch_map.get(ch) if (evt.get("action") == "upsert" and evt.get("loc_is_dest")) else None
