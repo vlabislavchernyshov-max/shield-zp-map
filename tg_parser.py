@@ -60,8 +60,26 @@ ZP_CITY = {
     "priority": 100,
 }
 
-# Расширенная база локаций, районов, ориентиров и запорожского сленга.
-# Стороны света (північ/південь/схід/захід) и «русло» намеренно исключены.
+# Базовые точки спавна по твоим правилам
+MELITOPOL_BASE = {
+    "location_id": None,
+    "name": "Мелітополь (аеродром)",
+    "lat": 46.8489,
+    "lon": 35.3653,
+    "priority": 90,
+}
+
+DONETSK_BORDER_POLOGY = {
+    "location_id": None,
+    "name": "межа Донецької обл.",
+    "lat": 47.7600,
+    "lon": 36.7500,
+    "priority": 85,
+}
+
+# Точки у русла Днепра: если пишут «узбережжя / понад / повз», траектория смещается чуть правее (к воде)
+COAST_OFFSET_NAMES = {"канівське", "розумівка", "лисогірка", "біленьке", "мар'ївка", "кушугум", "балабине"}
+
 FALLBACK_LOCATIONS: list[dict[str, Any]] = [
     # === ЗАПОРОЖЬЕ: ЦЕНТР И ОБЩЕЕ ===
     {"name": "Запоріжжя", "lat": 47.8388, "lon": 35.1396, "priority": 95, "aliases": ["запоріжжя", "запорожье", "зп", "зпшечка", "центр", "центряк", "вознесенівський", "соборний", "соборка", "проспект", "україна", "універмаг", "інтурист", "амстор"]},
@@ -144,7 +162,7 @@ FALLBACK_LOCATIONS: list[dict[str, Any]] = [
     {"name": "Степне", "lat": 47.7950, "lon": 35.3080, "priority": 82, "aliases": ["степне", "степное"]},
     {"name": "Розумівка", "lat": 47.7520, "lon": 35.1340, "priority": 84, "aliases": ["розумівка", "разумовка", "разумівка"]},
     {"name": "Біленьке", "lat": 47.6210, "lon": 35.0420, "priority": 88, "aliases": ["біленьке", "беленькое", "біленька", "біленькому", "біленького"]},
-    {"name": "Лисогірка", "lat": 47.6650, "lon": 35.1050, "priority": 84, "aliases": ["лисогірка", "лысогорка", "лисогорка"]},
+    {"name": "Лисогірка", "lat": 47.6650, "lon": 35.1050, "priority": 84, "aliases": ["лисогірка", "лысогорка", "лисогорка", "лисиївка", "лисогірківка"]},
     {"name": "Канівське", "lat": 47.6980, "lon": 35.0850, "priority": 84, "aliases": ["канівське", "каневское"]},
     {"name": "Мар'ївка", "lat": 47.6890, "lon": 35.0350, "priority": 84, "aliases": ["мар'ївка", "марьевка", "марївка", "маріївка"]},
     {"name": "Сонячне", "lat": 47.8820, "lon": 35.0080, "priority": 82, "aliases": ["сонячне", "солнечное"]},
@@ -204,7 +222,8 @@ FALLBACK_LOCATIONS: list[dict[str, Any]] = [
     {"name": "Павлівка", "lat": 47.6120, "lon": 35.4820, "priority": 82, "aliases": ["павлівка", "павловка"]},
     {"name": "Новояковлівка", "lat": 47.6380, "lon": 35.4950, "priority": 82, "aliases": ["новояковлівка", "новояковлевка"]},
     {"name": "Василівка", "lat": 47.4367, "lon": 35.2800, "priority": 88, "aliases": ["василівка", "васильевка", "васілівка", "василевка", "василевке", "василевки", "вася"]},
-    {"name": "Пришиб", "lat": 47.2740, "lon": 35.3230, "priority": 84, "aliases": ["пришиб"]},
+    {"name": "Бурчак", "lat": 47.3720, "lon": 35.2860, "priority": 85, "aliases": ["бурчак", "бурчака", "бурчаку"]},
+    {"name": "Пришиб", "lat": 47.2740, "lon": 35.3230, "priority": 86, "aliases": ["пришиб", "пришиба", "пришибу", "пришибі"]},
     {"name": "Зелений Гай", "lat": 47.4150, "lon": 35.3550, "priority": 82, "aliases": ["зелений гай", "зеленый гай"]},
     {"name": "Дніпрорудне", "lat": 47.3766, "lon": 34.9781, "priority": 86, "aliases": ["дніпрорудне", "днепрорудное"]},
     {"name": "Мала Білозерка", "lat": 47.2480, "lon": 34.9180, "priority": 82, "aliases": ["мала білозерка"]},
@@ -251,7 +270,7 @@ FALLBACK_LOCATIONS: list[dict[str, Any]] = [
 
     # === ЮГ ОБЛАСТИ ===
     {"name": "Токмак", "lat": 47.2478, "lon": 35.7022, "priority": 88, "aliases": ["токмак", "токм"]},
-    {"name": "Молочанськ", "lat": 47.2060, "lon": 35.5950, "priority": 82, "aliases": ["молочанськ"]},
+    {"name": "Молочанськ", "lat": 47.2060, "lon": 35.5950, "priority": 85, "aliases": ["молочанськ", "молочанск", "молочанська", "молочанську"]},
     {"name": "Чернігівка", "lat": 47.1880, "lon": 36.2050, "priority": 82, "aliases": ["чернігівка"]},
     {"name": "Веселе", "lat": 47.0150, "lon": 34.9150, "priority": 82, "aliases": ["веселе"]},
     {"name": "Мелітополь", "lat": 46.8489, "lon": 35.3653, "priority": 88, "aliases": ["мелітополь", "мелитополь", "мелік", "мелик", "меліт"]},
@@ -325,7 +344,6 @@ FALLBACK_LOCATIONS: list[dict[str, Any]] = [
     {"name": "Новобогданівка", "lat": 47.0820, "lon": 35.3280, "priority": 82, "aliases": ["новобогданівка"]},
 ]
 
-# Слова перед «Дніпро», означающие реку, а не город.
 RIVER_PRECEDE_WORDS = {
     "вздовж", "вдоль", "через", "перелетив", "перелет", "русло",
     "акватория", "акватории", "акваторию", "берег", "берега", "берегу",
@@ -349,7 +367,9 @@ _RAW_STOP_PLACE_WORDS = (
     "невідомий", "невстановлений", "неустановленный",
     "вбік", "йде", "іде", "йдуть", "ідуть", "идет", "идут",
     "повернув", "розвернув", "проходить", "пролітає", "фіксується", "фіксукться",
-    "тримає", "заходить", "виходить", "русло", "руслом",
+    "тримає", "заходить", "виходить", "русло", "руслом", "узбережжя", "побережье",
+    "понад", "падає", "падають", "падает", "падают", "впав", "впали", "упал", "упали",
+    "розділились", "розділився", "разделились", "разделился",
     "тот", "то", "т", "о", "тимчасово", "окупован", "окупованої",
     "окуповану", "окупованих", "окуповані", "смт", "пгт", "село", "сел",
     "місто", "нп", "гор", "с", "м",
@@ -374,40 +394,39 @@ APOSTROPHES = str.maketrans({"’": "'", "`": "'", "ʼ": "'", "‘": "'", "ˈ": 
 LAT_TO_CYR = str.maketrans("ioaecpx", "іоаесрх")
 LAT_TO_CYR_EXT = str.maketrans("ioaecpxykmbht", "іоаесрхукмвнт")
 
-# Без zigzag/straight/curve/glide — только direct (и orbit если в посте реально написано «кружляє»).
+# Траектория smooth — плавный разворот без зигзагов и диагоналей
 TARGET_SPECS = {
-    "Су-57":               {"cat": "air",       "prio": 10, "alt": 11800, "speed": 1400, "mode": "direct", "radius_m": 28000, "merge_min": 12, "ttl_min": 15, "db_km": 180.0},
-    "Су-35":               {"cat": "air",       "prio": 9,  "alt": 10500, "speed": 1250, "mode": "direct", "radius_m": 28000, "merge_min": 12, "ttl_min": 15, "db_km": 180.0},
-    "Су-34":               {"cat": "air",       "prio": 9,  "alt": 8800,  "speed": 980,  "mode": "direct", "radius_m": 28000, "merge_min": 12, "ttl_min": 15, "db_km": 180.0},
-    "Су-30":               {"cat": "air",       "prio": 9,  "alt": 9600,  "speed": 1120, "mode": "direct", "radius_m": 28000, "merge_min": 12, "ttl_min": 15, "db_km": 180.0},
-    "Авіація":             {"cat": "air",       "prio": 4,  "alt": 8200,  "speed": 900,  "mode": "direct", "radius_m": 28000, "merge_min": 12, "ttl_min": 14, "db_km": 180.0},
-    "Реактивний БпЛА":     {"cat": "uav",       "prio": 9,  "alt": 2400,  "speed": 520,  "mode": "direct", "radius_m": 16000, "merge_min": 9,  "ttl_min": 14, "db_km": 110.0},
-    "FPV-дрон":            {"cat": "uav",       "prio": 8,  "alt": 140,   "speed": 95,   "mode": "direct", "radius_m": 4500,  "merge_min": 5,  "ttl_min": 8,  "db_km": 25.0},
-    "Ланцет":              {"cat": "uav",       "prio": 8,  "alt": 600,   "speed": 130,  "mode": "direct", "radius_m": 7000,  "merge_min": 7,  "ttl_min": 10, "db_km": 35.0},
-    "БпЛА Молнія":         {"cat": "uav",       "prio": 8,  "alt": 450,   "speed": 110,  "mode": "direct", "radius_m": 5500,  "merge_min": 6,  "ttl_min": 10, "db_km": 35.0},
-    "Розвідувальний БпЛА": {"cat": "uav",       "prio": 8,  "alt": 3200,  "speed": 115,  "mode": "direct", "radius_m": 11500, "merge_min": 12, "ttl_min": 20, "db_km": 75.0},
-    "Шахед":               {"cat": "uav",       "prio": 7,  "alt": 1100,  "speed": 185,  "mode": "direct", "radius_m": 13000, "merge_min": 10, "ttl_min": 18, "db_km": 75.0},
-    "Невідомий БпЛА":      {"cat": "uav",       "prio": 3,  "alt": 900,   "speed": 150,  "mode": "direct", "radius_m": 13000, "merge_min": 10, "ttl_min": 15, "db_km": 75.0},
-    "Бандероль":           {"cat": "missile",   "prio": 8,  "alt": 1500,  "speed": 580,  "mode": "direct", "radius_m": 16000, "merge_min": 6,  "ttl_min": 9,  "db_km": 110.0},
-    "КАБ":                 {"cat": "missile",   "prio": 9,  "alt": 6500,  "speed": 680,  "mode": "direct", "radius_m": 15000, "merge_min": 5,  "ttl_min": 6,  "db_km": 110.0},
-    "Балістика":           {"cat": "missile",   "prio": 10, "alt": 26000, "speed": 5200, "mode": "direct", "radius_m": 25000, "merge_min": 4,  "ttl_min": 4,  "db_km": 180.0},
-    "Ракета":              {"cat": "missile",   "prio": 7,  "alt": 280,   "speed": 860,  "mode": "direct", "radius_m": 20000, "merge_min": 6,  "ttl_min": 7,  "db_km": 180.0},
-    "РСЗВ":                {"cat": "artillery", "prio": 8,  "alt": 4800,  "speed": 1650, "mode": "direct", "radius_m": 11000, "merge_min": 4,  "ttl_min": 5,  "db_km": 45.0},
-    "Артилерія":           {"cat": "artillery", "prio": 6,  "alt": 3200,  "speed": 1400, "mode": "direct", "radius_m": 9000,  "merge_min": 4,  "ttl_min": 5,  "db_km": 45.0},
+    "Су-57":               {"cat": "air",       "prio": 10, "alt": 11800, "speed": 1400, "mode": "smooth", "radius_m": 28000, "merge_min": 12, "ttl_min": 15, "db_km": 180.0},
+    "Су-35":               {"cat": "air",       "prio": 9,  "alt": 10500, "speed": 1250, "mode": "smooth", "radius_m": 28000, "merge_min": 12, "ttl_min": 15, "db_km": 180.0},
+    "Су-34":               {"cat": "air",       "prio": 9,  "alt": 8800,  "speed": 980,  "mode": "smooth", "radius_m": 28000, "merge_min": 15, "ttl_min": 18, "db_km": 180.0},
+    "Су-30":               {"cat": "air",       "prio": 9,  "alt": 9600,  "speed": 1120, "mode": "smooth", "radius_m": 28000, "merge_min": 12, "ttl_min": 15, "db_km": 180.0},
+    "Авіація":             {"cat": "air",       "prio": 4,  "alt": 8200,  "speed": 900,  "mode": "smooth", "radius_m": 28000, "merge_min": 12, "ttl_min": 14, "db_km": 180.0},
+    "Реактивний БпЛА":     {"cat": "uav",       "prio": 9,  "alt": 2400,  "speed": 520,  "mode": "smooth", "radius_m": 16000, "merge_min": 9,  "ttl_min": 14, "db_km": 110.0},
+    "FPV-дрон":            {"cat": "uav",       "prio": 8,  "alt": 140,   "speed": 95,   "mode": "smooth", "radius_m": 4500,  "merge_min": 5,  "ttl_min": 8,  "db_km": 25.0},
+    "Ланцет":              {"cat": "uav",       "prio": 8,  "alt": 600,   "speed": 130,  "mode": "smooth", "radius_m": 7000,  "merge_min": 7,  "ttl_min": 10, "db_km": 35.0},
+    "БпЛА Молнія":         {"cat": "uav",       "prio": 8,  "alt": 450,   "speed": 110,  "mode": "smooth", "radius_m": 5500,  "merge_min": 6,  "ttl_min": 10, "db_km": 35.0},
+    "Розвідувальний БпЛА": {"cat": "uav",       "prio": 8,  "alt": 3200,  "speed": 115,  "mode": "smooth", "radius_m": 11500, "merge_min": 12, "ttl_min": 20, "db_km": 75.0},
+    "Шахед":               {"cat": "uav",       "prio": 7,  "alt": 1100,  "speed": 185,  "mode": "smooth", "radius_m": 13000, "merge_min": 10, "ttl_min": 18, "db_km": 75.0},
+    "Невідомий БпЛА":      {"cat": "uav",       "prio": 3,  "alt": 900,   "speed": 150,  "mode": "smooth", "radius_m": 13000, "merge_min": 10, "ttl_min": 15, "db_km": 75.0},
+    "Бандероль":           {"cat": "missile",   "prio": 8,  "alt": 1500,  "speed": 580,  "mode": "smooth", "radius_m": 16000, "merge_min": 6,  "ttl_min": 9,  "db_km": 110.0},
+    "КАБ":                 {"cat": "missile",   "prio": 9,  "alt": 6500,  "speed": 680,  "mode": "smooth", "radius_m": 15000, "merge_min": 6,  "ttl_min": 7,  "db_km": 110.0},
+    "Балістика":           {"cat": "missile",   "prio": 10, "alt": 26000, "speed": 5200, "mode": "smooth", "radius_m": 25000, "merge_min": 4,  "ttl_min": 4,  "db_km": 180.0},
+    "Ракета":              {"cat": "missile",   "prio": 7,  "alt": 280,   "speed": 860,  "mode": "smooth", "radius_m": 20000, "merge_min": 6,  "ttl_min": 7,  "db_km": 180.0},
+    "РСЗВ":                {"cat": "artillery", "prio": 8,  "alt": 4800,  "speed": 1650, "mode": "smooth", "radius_m": 11000, "merge_min": 4,  "ttl_min": 5,  "db_km": 45.0},
+    "Артилерія":           {"cat": "artillery", "prio": 6,  "alt": 3200,  "speed": 1400, "mode": "smooth", "radius_m": 9000,  "merge_min": 4,  "ttl_min": 5,  "db_km": 45.0},
 }
 
 CAT_TO_TYPES: dict[str, list[str]] = {}
 for _name, _spec in TARGET_SPECS.items():
     CAT_TO_TYPES.setdefault(_spec["cat"], []).append(_name)
 
-# Поддержка слитных записей: 2КАБ, 1реактив, 1Су34, 2хКАБ, 1хСу34.
 _NL = r"(?:(?<![a-zа-яіїєґ])|(?<=\d[хx×\*]))"
 _NR = r"(?![a-zа-яіїєґ])"
 
 TYPE_RULES = [
     ("Су-57", _NL + r"(?:су[\s\-–—]?57|su[\s\-–—]?57)(?:м|с)?" + _NR),
     ("Су-35", _NL + r"(?:су[\s\-–—]?35|su[\s\-–—]?35)(?:с|м)?" + _NR),
-    ("Су-34", _NL + r"(?:су[\s\-–—]?34|su[\s\-–—]?34)(?:м|уб|н)?" + _NR),
+    ("Су-34", _NL + r"(?:су[\s\-–—]?34|su[\s\-–—]?34)(?:м|уб|н)?|сушк\w*|сучк\w*|сучок\w*" + _NR),
     ("Су-30", _NL + r"(?:су[\s\-–—]?30|su[\s\-–—]?30)(?:см|м2|мк|м)?" + _NR),
     (
         "Реактивний БпЛА",
@@ -448,7 +467,7 @@ TYPE_RULES = [
     ),
     (
         "Авіація",
-        r"(?:" + _NL + r"(?:авіац\w*|авиац\w*|літак\w*|самолет\w*|сушк\w*|сучк\w*|сучок\w*|"
+        r"(?:" + _NL + r"(?:авіац\w*|авиац\w*|літак\w*|самолет\w*|"
         r"борт(?:и|ів|а|ом|у|ам)?|винищувач\w*|истребител\w*|"
         r"м[іи]г[\s\-–—]?(?:29|31)[км]?|ту[\s\-–—]?(?:22(?:м3)?|95(?:мс)?|160)|"
         r"тактичн\w*\s+авіац\w*|тактическ\w*\s+авиац\w*|активність\s+т\.а\.?|т\.а\.|зліт|виліт|вылет)" + _NR
@@ -503,7 +522,11 @@ SUMMARY_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Без «приліт», «вибух», «знижує» и «бездіє», чтобы не удалять активные цели.
+# Новые флаги для КАБов и побережья
+FALLING_RE = re.compile(r"\b(?:пада[єють]+|падает|падают|знижуєт\w*|снижает\w*)\b", re.IGNORECASE)
+SPLIT_RE = re.compile(r"\b(?:розділ\w*|раздел\w*)\b", re.IGNORECASE)
+COAST_RE = re.compile(r"(?:узбережж\w*|побереж\w*|понад\s+руслом|уздовж\s+русла|понад\s+дніпром|над\s+руслом)", re.IGNORECASE)
+
 CLEAR_RE = re.compile(
     r"(?:відбій|отбой|локаційно\s+чисто|локационно\s+чисто|\bчисто\b(?!\s+неб)|"
     r"без\s+(?:подальш\w*\s+)?фіксац\w*|"
@@ -548,7 +571,7 @@ ORBIT_RE = re.compile(
     re.IGNORECASE,
 )
 RETURN_RE = re.compile(
-    r"(?:\b(?:відворот\w*|відвер\w*|поверта\w*|назад)\b|на\s+аеродром|до\s+моря)",
+    r"(?:\b(?:відворот\w*|відвер\w*|поверта\w*|назад)\b|на\s+аеродром|до\s+моря|на\s+мелітополь|на\s+бердянськ)",
     re.IGNORECASE,
 )
 TRUE_RETURN_RE = re.compile(
@@ -556,15 +579,15 @@ TRUE_RETURN_RE = re.compile(
     re.IGNORECASE,
 )
 FORCE_NEW_RE = re.compile(
-    r"(?:\b(?:новий|нова|нове|нові|другий|третій|четвертий)\b|\bще\s+|\+[123]\b)",
+    r"(?:\b(?:новий|нова|нове|нові|другий|третій|четвертий|один\s+каб|один\s+реактив)\b|\bще\s+|\+[123]\b)",
     re.IGNORECASE,
 )
 SAME_LOC_REPLY_RE = re.compile(r"\b(?:туди\s+ж|туда\s+же)\b", re.IGNORECASE)
 EXIT_CITY_RE = re.compile(r"\b(?:з|із|покидає)\s+міст[ао]\b", re.IGNORECASE)
 
 COUNT_LOC_RE = re.compile(
-    r"^\s*\d{1,2}(?!\s*[-:.,]|\s*(?:км|м|хв|мин|год|час|сек|с)\b)"
-    r"(?:\s*[хx×\*]?\s+|[хx×\*]\s*)(?:т\.?о\.?\s+|тот\s+)?[a-zа-яіїєґ]",
+    r"^\s*(?:один|одна|1|\d{1,2})(?!\s*[-:.,]|\s*(?:км|м|хв|мин|год|час|сек|с)\b)"
+    r"(?:\s*[хx×\*—–-]?\s+|[хx×\*]\s*)(?:т\.?о\.?\s+|тот\s+)?[a-zа-яіїєґ]",
     re.IGNORECASE,
 )
 
@@ -576,6 +599,7 @@ CONTINUATION_HINT_RE = re.compile(
     r"кружля\w*|крутит\w*|барражу\w*|баражу\w*|висит\w*|завис\w*|маневр\w*|"
     r"пряму\w*|летит\w*|летять|руха\w*|движет\w*|йде|іде|йдуть|ідуть|идет|идут|"
     r"заход\w*|виход\w*|проліт\w*|пролет\w*|проходит\w*|проходить|"
+    r"пада[єють]+|падает|падают|розділ\w*|раздел\w*|"
     r"фіксу[єк]т\w*|фиксирует\w*|акустик\w*|акустичн\w*|аеродром\w*|назад|"
     r"напрям\w*|направлен\w*|в\s+бік|у\s+бік|вбік|в\s+сторону|у\s+сторону|"
     r"вектор|над|біля|возле|поряд|поруч)\b|"
@@ -593,7 +617,6 @@ STRONG_DIR_SPLIT_RE = re.compile(
     re.IGNORECASE,
 )
 WEAK_DIR_SPLIT_RE = re.compile(r"\b(?:на|до)\b", re.IGNORECASE)
-# Без голого "с ", чтобы не ломать "с Плавні" (= село Плавні).
 REVERSE_ORIGIN_RE = re.compile(
     r"(?<![а-яіїєґa-z])(?:(?:з|із|зі|від|от)(?:\s*[-–—]?\s*(?:під|за))?|с\s*[-–—]?\s*(?:під|под))\s+"
     r"(?:(?:східн|західн|північн|південн)\w*\s+)?(?:околиц\w*\s+|окраїн\w*\s+|району\s+|район[ау]\s+|боку\s+|сторони\s+|стороны\s+)?",
@@ -662,7 +685,6 @@ class _SuppressTelegramNoiseFilter(logging.Filter):
 
 
 def normalize_db_config(raw_url: str, default_ssl: bool = False) -> tuple[str, Any, bool]:
-    """Приводит DATABASE_URL к виду, совместимому с asyncpg, Neon и Supabase."""
     url = raw_url.strip()
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://") :]
@@ -822,7 +844,6 @@ def log_skipped(channel: str, reason: str, detail: str, text: str) -> None:
 
 
 def extract_altitude(text: str) -> tuple[int | None, str]:
-    """Достаёт высоту в метрах и вырезает её из текста, чтобы не путалась с количеством целей."""
     cleaned = text or ""
     alt_m: int | None = None
     m_pair = _ALT_PAIR_RE.search(cleaned)
@@ -857,7 +878,6 @@ def extract_count(text_no_alt: str) -> int:
 
 
 def split_blocks(text: str) -> list[str]:
-    """Делит сообщение на отдельные цели и не даёт строке со сбитием съесть следующую цель."""
     def _maybe_split_num(m: re.Match) -> str:
         prev_word = m.group(1).lower()
         if prev_word in _NO_SPLIT_BEFORE_NUM_WORDS:
@@ -941,7 +961,6 @@ class LocationMatcher:
                     if st not in stem_map:
                         stem_map[st] = info
 
-        # Подмешиваем расширенный запорожский сленг, сокращения и недостающие точки.
         for loc in FALLBACK_LOCATIONS:
             base_name = loc["name"]
             lat = float(loc["lat"])
@@ -1072,17 +1091,18 @@ def detect_bearing(text: str) -> int | None:
     return None
 
 
+def _apply_coast_offset(loc: dict, text: str) -> dict:
+    """Если в сообщении упоминается побережье/понад руслом — смещаем точку чуть правее (к воде)."""
+    if not loc or not COAST_RE.search(text or ""):
+        return loc
+    if loc.get("name", "").lower() in COAST_OFFSET_NAMES:
+        return {**loc, "lon": round(float(loc["lon"]) + 0.028, 5)}
+    return loc
+
+
 def _split_origin_dest(
     text: str, matcher: LocationMatcher
 ) -> tuple[dict | None, dict | None, bool]:
-    """
-    Возвращает (origin, dest, loc_is_dest).
-    Корректно разбирает:
-      - «A -> B», «A на B», «A курс до B», «A курсом B»
-      - обратный порядок «КАБ на Оріхів з-під Токмака» -> (Токмак, Оріхів, False)
-      - одиночную точку назначения «Пуски КАБ на Оріхів» -> (Оріхів, None, True)
-      - статичную позицию через тире «БпЛА — над Бабуркою» -> (Бабурка, None, False)
-    """
     if EXIT_CITY_RE.search(text):
         ex_lat, ex_lon = project_point(ZP_CITY["lat"], ZP_CITY["lon"], 315, 12.0)
         exit_pt = {
@@ -1113,24 +1133,25 @@ def _split_origin_dest(
         if not before_locs and len(after_locs) >= 2:
             rev = _try_reverse(after_text)
             if rev:
-                return rev[0], rev[1], False
+                return rev[0], _apply_coast_offset(rev[1], text), False
         if before_locs and after_locs:
-            origin = before_locs[0]
-            dest = after_locs[0] if not _same_loc(origin, after_locs[0]) else None
+            origin = _apply_coast_offset(before_locs[0], text)
+            dest = _apply_coast_offset(after_locs[0], text) if not _same_loc(origin, after_locs[0]) else None
             return origin, dest, False
         if before_locs:
             rev_b = _try_reverse(before_text)
             if rev_b:
-                return rev_b[0], rev_b[1], False
-            return before_locs[0], None, False
+                return rev_b[0], _apply_coast_offset(rev_b[1], text), False
+            return _apply_coast_offset(before_locs[0], text), None, False
         if after_locs:
             for pat, from_deg, label in ORIGIN_COMPASS:
                 if re.search(pat, before_text, re.IGNORECASE):
-                    plat, plon = project_point(after_locs[0]["lat"], after_locs[0]["lon"], from_deg, 14.0)
+                    d_loc = _apply_coast_offset(after_locs[0], text)
+                    plat, plon = project_point(d_loc["lat"], d_loc["lon"], from_deg, 14.0)
                     start_pt = {"location_id": None, "name": label, "lat": plat, "lon": plon, "priority": 40}
-                    return start_pt, after_locs[0], False
+                    return start_pt, d_loc, False
             is_dash_static = sep.strip() in ("-", "–", "—") and bool(STATIC_POS_PREFIX_RE.match(after_text))
-            return after_locs[0], None, (not is_dash_static)
+            return _apply_coast_offset(after_locs[0], text), None, (not is_dash_static)
         return None, None, False
 
     for m_rev in REVERSE_ORIGIN_RE.finditer(text):
@@ -1139,13 +1160,13 @@ def _split_origin_dest(
         b_locs = matcher.find_all(before_rev)
         a_locs = matcher.find_all(after_rev)
         if b_locs and a_locs and not _same_loc(a_locs[0], b_locs[0]):
-            return a_locs[0], b_locs[0], False
+            return a_locs[0], _apply_coast_offset(b_locs[0], text), False
         if not b_locs and a_locs:
             for m_w in WEAK_DIR_SPLIT_RE.finditer(after_rev):
                 o_locs = matcher.find_all(after_rev[: m_w.start()])
                 d_locs = matcher.find_all(after_rev[m_w.end() :])
                 if o_locs and d_locs and not _same_loc(o_locs[0], d_locs[0]):
-                    return o_locs[0], d_locs[0], False
+                    return o_locs[0], _apply_coast_offset(d_locs[0], text), False
 
     for m_weak in WEAK_DIR_SPLIT_RE.finditer(text):
         before_text = text[: m_weak.start()]
@@ -1153,16 +1174,17 @@ def _split_origin_dest(
         before_locs = matcher.find_all(before_text)
         after_locs = matcher.find_all(after_text)
         if before_locs and after_locs:
-            origin = before_locs[0]
-            dest = after_locs[0] if not _same_loc(origin, after_locs[0]) else None
+            origin = _apply_coast_offset(before_locs[0], text)
+            dest = _apply_coast_offset(after_locs[0], text) if not _same_loc(origin, after_locs[0]) else None
             return origin, dest, False
         if not before_locs and after_locs:
             for pat, from_deg, label in ORIGIN_COMPASS:
                 if re.search(pat, before_text, re.IGNORECASE):
-                    plat, plon = project_point(after_locs[0]["lat"], after_locs[0]["lon"], from_deg, 14.0)
+                    d_loc = _apply_coast_offset(after_locs[0], text)
+                    plat, plon = project_point(d_loc["lat"], d_loc["lon"], from_deg, 14.0)
                     start_pt = {"location_id": None, "name": label, "lat": plat, "lon": plon, "priority": 40}
-                    return start_pt, after_locs[0], False
-            return after_locs[0], None, True
+                    return start_pt, d_loc, False
+            return _apply_coast_offset(after_locs[0], text), None, True
 
     locs = matcher.find_all(text)
     if not locs:
@@ -1175,19 +1197,20 @@ def _split_origin_dest(
             "lon": round((locs[0]["lon"] + locs[1]["lon"]) / 2.0, 5),
             "priority": 70,
         }
-        dest = locs[2] if len(locs) > 2 else None
+        dest = _apply_coast_offset(locs[2], text) if len(locs) > 2 else None
         return mid, dest, False
     if len(locs) >= 2:
-        dest = locs[1] if not _same_loc(locs[0], locs[1]) else None
-        return locs[0], dest, False
+        dest = _apply_coast_offset(locs[1], text) if not _same_loc(locs[0], locs[1]) else None
+        return _apply_coast_offset(locs[0], text), dest, False
 
     for pat, from_deg, label in ORIGIN_COMPASS:
         if re.search(pat, text, re.IGNORECASE):
-            plat, plon = project_point(locs[0]["lat"], locs[0]["lon"], from_deg, 14.0)
+            d_loc = _apply_coast_offset(locs[0], text)
+            plat, plon = project_point(d_loc["lat"], d_loc["lon"], from_deg, 14.0)
             start_pt = {"location_id": None, "name": label, "lat": plat, "lon": plon, "priority": 40}
-            return start_pt, locs[0], False
+            return start_pt, d_loc, False
 
-    return locs[0], None, False
+    return _apply_coast_offset(locs[0], text), None, False
 
 
 def _find_missing_loc_hint(text: str) -> str:
@@ -1264,10 +1287,12 @@ def _parse_single_upsert(
     is_orbit = bool(ORBIT_RE.search(text_no_alt))
     is_return = bool(RETURN_RE.search(text_no_alt))
     is_true_return = bool(TRUE_RETURN_RE.search(text_no_alt))
-    force_new = bool(FORCE_NEW_RE.search(text_no_alt))
+    is_falling = bool(FALLING_RE.search(text_no_alt))
+    is_split = bool(SPLIT_RE.search(text_no_alt))
+    force_new = bool(FORCE_NEW_RE.search(text_no_alt) or is_split)
 
     origin, dest, loc_is_dest = _split_origin_dest(text_no_alt, matcher)
-    if not origin and fallback_loc and (SAME_LOC_REPLY_RE.search(text_no_alt) or is_true_return or is_orbit):
+    if not origin and fallback_loc and (SAME_LOC_REPLY_RE.search(text_no_alt) or is_true_return or is_orbit or is_falling):
         origin = fallback_loc
         loc_is_dest = False
 
@@ -1290,6 +1315,18 @@ def _parse_single_upsert(
         detail = f"{ttype}; возможное название='{miss_hint}'" if miss_hint else ttype
         return None, ("MISSING_LOC" if miss_hint else "NO_LOC", detail)
 
+    # 1. Су-34 всегда вылетает с Мелитополя на свою точку
+    if ttype == "Су-34" and dest is None and not is_return and origin.get("name") != "Мелітополь":
+        dest = origin
+        origin = MELITOPOL_BASE
+        loc_is_dest = False
+
+    # 2. Реактивный БпЛА при обнаружении в районе Полог / востока — спавнится у границы Донецкой обл. и летит на Пологи
+    if ttype == "Реактивний БпЛА" and dest is None and origin.get("name") in ("Пологи", "Гуляйполе", "Донеччина"):
+        dest = origin
+        origin = DONETSK_BORDER_POLOGY
+        loc_is_dest = False
+
     bearing = detect_bearing(text_no_alt)
     if dest:
         bearing = calc_bearing(origin["lat"], origin["lon"], dest["lat"], dest["lon"])
@@ -1306,6 +1343,7 @@ def _parse_single_upsert(
         "is_orbit": is_orbit,
         "is_return": is_return,
         "short_ttl_return": is_true_return,
+        "is_falling": is_falling,
         "force_new": force_new,
         "multi_item": multi_item,
         "raw": re.sub(r"\s+", " ", text).strip()[:160],
@@ -1335,7 +1373,6 @@ def parse_message_events(
     reply_type = (reply_ctx or {}).get("type")
     reply_origin = (reply_ctx or {}).get("origin")
     reply_tids = (reply_ctx or {}).get("target_ids") or []
-    # Приоритет: reply -> свежий контекст канала -> активная цель из БД -> старый контекст канала.
     effective_fallback = reply_type or channel_fallback_type or db_attach_type or old_channel_fallback_type
     has_reply_type = bool(reply_type)
 
@@ -1571,7 +1608,6 @@ def predict_target_pos(
     now_utc: datetime,
     default_speed_kmh: float,
 ) -> tuple[float, float]:
-    """Прогнозная текущая точка цели между стартом и целью (без перелёта frac <= 1.0)."""
     if not prev_desc or updated_at is None:
         return prev_lat, prev_lon
     m_dest = re.search(
@@ -1627,17 +1663,23 @@ def build_description(
 
     raw = parsed["raw"]
     count = int(parsed.get("count", 1))
-    if count > 1 and not raw.startswith(f"x{count} "):
+    # Для КАБов по требованию: 1 пуск = 1 группа = 1 КАБ на карте (если не было разделения)
+    if parsed["target_type"] != "КАБ" and count > 1 and not raw.startswith(f"x{count} "):
         raw = f"x{count} {raw}"
 
     alt_val = int(parsed["alt_override"]) if parsed.get("alt_override") else spec["alt"]
-    mode = "orbit" if parsed.get("is_orbit") else "direct"
+    if parsed.get("is_falling"):
+        alt_val = max(150, int(alt_val * 0.25))
+
+    mode = "orbit" if parsed.get("is_orbit") else "smooth"
     parts = [raw]
     if bearing is not None:
         parts.append(f"курс:{bearing}")
     parts.append(f"выс:{alt_val}")
     parts.append(f"скор:{spec['speed']}")
     parts.append(f"траект:{mode}")
+    if parsed.get("is_falling"):
+        parts.append("статус:падає")
     if dest_tag:
         parts.append(dest_tag)
     if start_coords is not None and dest_tag:
@@ -1810,16 +1852,18 @@ async def process_parsed_event(
         dest = parsed["dest"]
         loc_is_dest = bool(parsed.get("loc_is_dest"))
         count = int(parsed.get("count", 1))
-        ttl_min = 3 if parsed.get("short_ttl_return") else spec["ttl_min"]
+        ttl_min = 3 if (parsed.get("short_ttl_return") or parsed.get("is_falling")) else spec["ttl_min"]
         expires_naive = evt_naive + timedelta(minutes=ttl_min)
 
         if event_dt is not None and expires_naive <= now_naive:
             return f"HIST SKIPPED EXPIRED {ttype} @ {origin['name']}", None
 
-        count_tag = f" x{count}" if count > 1 else ""
+        count_tag = f" x{count}" if (count > 1 and ttype != "КАБ") else ""
         tags = []
         if is_edit:
             tags.append("edit")
+        if parsed.get("is_falling"):
+            tags.append("падає")
         if parsed.get("from_reply"):
             tags.append("reply")
         elif parsed.get("from_move_fallback"):
@@ -1846,7 +1890,7 @@ async def process_parsed_event(
                 if pref_clean:
                     pref_rows = await conn.fetch(
                         """
-                        SELECT id, target_type, description, source_channel, seen_count, updated_at,
+                        SELECT id, target_type, description, seen_count, updated_at,
                                ST_Y(geom::geometry) AS prev_lat,
                                ST_X(geom::geometry) AS prev_lon,
                                ST_Distance(
@@ -1864,15 +1908,37 @@ async def process_parsed_event(
                     )
                     for prow in pref_rows:
                         p_spec = TARGET_SPECS.get(prow["target_type"])
-                        # Не сливаем КАБ (missile) в борт Су-34 (air) при reply на пост с авиацией.
                         if is_edit or (p_spec and p_spec["cat"] == cat):
                             match = prow
                             break
 
+            # Для Су-34: всегда продолжаем тот же борт, если он уже активен
+            if not match and not is_edit and ttype == "Су-34":
+                su_row = await conn.fetchrow(
+                    """
+                    SELECT id, target_type, description, seen_count, updated_at,
+                           ST_Y(geom::geometry) AS prev_lat,
+                           ST_X(geom::geometry) AS prev_lon,
+                           ST_Distance(
+                               geom::geography,
+                               ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography
+                           ) AS dist_m
+                    FROM targets
+                    WHERE status = 'active'
+                      AND target_type = 'Су-34'
+                      AND (expires_at IS NULL OR expires_at >= (NOW() AT TIME ZONE 'UTC'))
+                    ORDER BY updated_at DESC
+                    LIMIT 1;
+                    """,
+                    origin["lon"], origin["lat"],
+                )
+                if su_row and int(su_row["id"]) not in excl:
+                    match = su_row
+
             if not match and not is_edit:
                 candidates = await conn.fetch(
                     """
-                    SELECT id, target_type, description, source_channel, seen_count, updated_at,
+                    SELECT id, target_type, description, seen_count, updated_at,
                            ST_Y(geom::geometry) AS prev_lat,
                            ST_X(geom::geometry) AS prev_lon,
                            ST_Distance(
@@ -1918,10 +1984,6 @@ async def process_parsed_event(
             tid = int(match["id"])
             existing_spec = TARGET_SPECS.get(match["target_type"], spec)
             final_type = ttype if spec["prio"] >= existing_spec["prio"] else match["target_type"]
-            ch_list = [c.strip() for c in (match["source_channel"] or "").split(",") if c.strip()]
-            if channel not in ch_list:
-                ch_list.append(channel)
-            merged_channels = ", ".join(ch_list)
 
             p_lat, p_lon = predict_target_pos(
                 float(match["prev_lat"]),
@@ -1933,7 +1995,21 @@ async def process_parsed_event(
             )
             dist_m = int(match["dist_m"])
 
-            if loc_is_dest and dest is None:
+            if ttype == "Су-34" and dest is not None and origin["name"] == MELITOPOL_BASE["name"]:
+                # Обновление маршрута Су-34: летит с текущей позиции к новой точке
+                cur_lat, cur_lon = p_lat, p_lon
+                dest_lat, dest_lon = dest["lat"], dest["lon"]
+                loc_id_to_save = dest["location_id"]
+                auto_brg = calc_bearing(cur_lat, cur_lon, dest_lat, dest_lon)
+                desc = build_description(
+                    parsed,
+                    start_coords=(cur_lat, cur_lon),
+                    dest_coords=(dest_lat, dest_lon),
+                    prev_description=match["description"],
+                    auto_bearing=auto_brg,
+                )
+                route_desc = f"FLY -> {dest['name']}"
+            elif loc_is_dest and dest is None:
                 cur_lat, cur_lon = p_lat, p_lon
                 dest_lat, dest_lon = origin["lat"], origin["lon"]
                 loc_id_to_save = origin["location_id"]
@@ -1968,16 +2044,15 @@ async def process_parsed_event(
                 UPDATE targets
                 SET target_type = $1,
                     description = $2,
-                    source_channel = $3,
-                    location_id = $4,
-                    geom = ST_SetSRID(ST_MakePoint($5, $6), 4326),
-                    seen_count = seen_count + $7,
-                    updated_at = $8::timestamp,
-                    expires_at = $9::timestamp
-                WHERE id = $10
+                    location_id = $3,
+                    geom = ST_SetSRID(ST_MakePoint($4, $5), 4326),
+                    seen_count = seen_count + $6,
+                    updated_at = $7::timestamp,
+                    expires_at = $8::timestamp
+                WHERE id = $9
                 RETURNING seen_count;
                 """,
-                final_type, desc, merged_channels, loc_id_to_save,
+                final_type, desc, loc_id_to_save,
                 cur_lon, cur_lat, seen_inc, evt_naive, expires_naive, tid,
             )
 
@@ -2026,14 +2101,14 @@ async def process_parsed_event(
                 geom, status, created_at, updated_at, seen_count, expires_at
             )
             VALUES (
-                $1, $2, $3, $4,
-                ST_SetSRID(ST_MakePoint($5, $6), 4326),
-                'active', $7::timestamp, $7::timestamp,
-                1, $8::timestamp
+                $1, $2, '', $3,
+                ST_SetSRID(ST_MakePoint($4, $5), 4326),
+                'active', $6::timestamp, $6::timestamp,
+                1, $7::timestamp
             )
             RETURNING id;
             """,
-            ttype, desc, channel, spawn_origin["location_id"],
+            ttype, desc, spawn_origin["location_id"],
             spawn_origin["lon"], spawn_origin["lat"], evt_naive, expires_naive,
         )
         new_tid = int(new_id)
@@ -2144,7 +2219,6 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
             msg_hash_order.append(msg_key)
         msg_text_hashes[msg_key] = txt_hash
 
-        # Догружаем цепочку reply до 10 уровней вверх, если родительского поста нет в кэше.
         if reply_to_id and (chat_id, int(reply_to_id)) not in tg_msg_cache and fetch_reply_cb is not None:
             try:
                 cur_msg = await asyncio.wait_for(fetch_reply_cb(), timeout=3.0)
@@ -2379,7 +2453,6 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
                     await asyncio.sleep(60)
                     continue
 
-                # Кэш reply и контекст прогреваются всегда, даже при HISTORY_WARMUP_SEC == 0.
                 now_utc = datetime.now(timezone.utc)
                 for ent, ch_name in zip(valid_chats, connected_names):
                     try:
@@ -2513,28 +2586,18 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
 
 async def run_selftest(pool: asyncpg.Pool, matcher: LocationMatcher, write_db: bool = False):
     samples = [
-        ("eyes_everywhere_ua", "1 Су-34 в районі Токмака", False),
-        ("eyes_everywhere_ua", "Пуски КАБ на Оріхів", False),
-        ("eyes_everywhere_ua", "КАБ на Оріхів з-під Токмака", False),
-        ("eyes_everywhere_ua", "Ще пуск КАБів зі східних околиць Токмаку в напрямку Оріхів", False),
-        ("eyes_everywhere_ua", "2хКАБ на Степногірськ", False),
-        ("eyes_everywhere_ua", "Реактивний з Донеччини на Пологи", False),
+        ("eyes_everywhere_ua", "Сушка під Молочанськ", False),
+        ("eyes_everywhere_ua", "Далі на Токмак", True),
+        ("eyes_everywhere_ua", "Пуск КАБів з Пришибу", False),
+        ("eyes_everywhere_ua", "КАБ курс Василівка", True),
+        ("eyes_everywhere_ua", "Проходить узбережжя Канівського на Розумівку", True),
+        ("eyes_everywhere_ua", "КАБи падають", True),
+        ("eyes_everywhere_ua", "КАБи впали", True),
+        ("eyes_everywhere_ua", "Реактив на Пологи", False),
         ("eyes_everywhere_ua", "1реактив курсом на бородок", False),
+        ("eyes_everywhere_ua", "Один реактив на Оріхів, один на Василівку", False),
         ("eyes_everywhere_ua", "Акустика Молнії в районі Цирку", False),
-        ("eyes_everywhere_ua", "Поки фіксукться від ГЕС на Арковий", True),
-        ("eyes_everywhere_ua", "Заводи/Кічкас", True),
-        ("eyes_everywhere_ua", "1-Шевчик", True),
-        ("eyes_everywhere_ua", "Молнія над руслом повз Кушугум на Балабине", False),
-        ("eyes_everywhere_ua", "Молнія руслом з підвня на Розумівку", False),
-        ("eyes_everywhere_ua", "Підлітає Василівки курс до Вищетарасівки (Дніпропетровщина)", False),
-        ("eyes_everywhere_ua", "Довертає курсом Мар'ївки", True),
-        ("eyes_everywhere_ua", "Далі курсом до с.Бабурка", True),
-        ("eyes_everywhere_ua", "Без фіксації, уважно деякий час", True),
         ("eyes_everywhere_ua", "Кушугум ФПВ в бік Балабине\n...\nне фіксується.", False),
-        ("eyes_everywhere_ua", "Акустика Дослідна/Піски\n\nВибух", True),
-        ("eyes_everywhere_ua", "БпЛА — над Бабуркою", False),
-        ("eyes_everywhere_ua", "1 шахед вздовж Дніпра на Біленьке", False),
-        ("eyes_everywhere_ua", "Внаслідок атаки пошкоджено будинок у Запоріжжі", False),
     ]
     mode_lbl = "ЗАПИСЬ В БД (--test-db)" if write_db else "DRY-RUN без изменений БД"
     print(f"=== ТЕСТ ПАРСЕРА ({mode_lbl}) ===")
@@ -2569,8 +2632,9 @@ async def run_selftest(pool: asyncpg.Pool, matcher: LocationMatcher, write_db: b
                 print(f"[{ch}] CLEAR scope={evt['scope']} loc={evt['loc']['name']} type={evt['target_type'] or 'все'}")
             else:
                 dest_s = f" -> {evt['dest']['name']}" if evt["dest"] else (" [DEST-ONLY]" if evt.get("loc_is_dest") else "")
-                cnt_s = f" x{evt['count']}" if evt.get("count", 1) > 1 else ""
-                print(f"[{ch}] UPSERT {evt['target_type']}{cnt_s} @ {evt['origin']['name']}{dest_s} (brg={evt['bearing']})")
+                cnt_s = f" x{evt['count']}" if (evt.get("count", 1) > 1 and evt["target_type"] != "КАБ") else ""
+                fall_s = " [ПАДАЄ]" if evt.get("is_falling") else ""
+                print(f"[{ch}] UPSERT {evt['target_type']}{cnt_s}{fall_s} @ {evt['origin']['name']}{dest_s} (brg={evt['bearing']})")
         for reason, detail, snippet in skips:
             log_skipped(ch, reason, detail, snippet)
 
