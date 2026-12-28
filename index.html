@@ -2597,3 +2597,642 @@
         const curP = project3D(cur.lon, cur.lat, cur.alt);
 
         const dtLook = 0.015;
+                const dtLook = 0.015;
+        const lookT = tObj.mode === "orbit" ? (t + dtLook) % 1 : Math.min(1, t + dtLook);
+        const backT = tObj.mode === "orbit" ? (t - dtLook + 1) % 1 : Math.max(0, t - dtLook);
+        const nextPt = evaluateRoute(tObj, lookT);
+        const prevPt = evaluateRoute(tObj, backT);
+        const nextP = project3D(nextPt.lon, nextPt.lat, nextPt.alt);
+        const prevP = project3D(prevPt.lon, prevPt.lat, prevPt.alt);
+        const rawAngle = (Math.atan2(nextP.x - prevP.x, -(nextP.y - prevP.y)) * 180) / Math.PI;
+        let smAngle = state.smoothAngles.get(tObj.uid);
+        if (smAngle == null) smAngle = rawAngle;
+        else {
+          let diff = ((rawAngle - smAngle + 540) % 360) - 180;
+          smAngle += diff * 0.25;
+        }
+        state.smoothAngles.set(tObj.uid, smAngle);
+
+        // Траектория (линия полёта + вертикальная тень к земле)
+        if (state.showTrails) {
+          const steps = 36;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const pt = evaluateRoute(tObj, i / steps);
+            const pp = project3D(pt.lon, pt.lat, pt.alt);
+            if (i === 0) ctx.moveTo(pp.x, pp.y);
+            else ctx.lineTo(pp.x, pp.y);
+          }
+          ctx.strokeStyle = tObj.uid === state.selectedId ? tObj.color : tObj.glow;
+          ctx.lineWidth = tObj.uid === state.selectedId ? 2.4 : 1.4;
+          ctx.setLineDash(tObj.mode === "ballistic" ? [6, 4] : []);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Вертикальная ножка высоты
+          if (curP.lift > 2 && pitch > 12) {
+            ctx.beginPath();
+            ctx.moveTo(curP.gx, curP.gy);
+            ctx.lineTo(curP.x, curP.y);
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(curP.gx, curP.gy, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = tObj.color;
+            ctx.fill();
+          }
+        }
+
+        // Создаём или обновляем 3D-маркер цели
+        let el = targetDomMap.get(tObj.uid);
+        if (!el) {
+          el = document.createElement("div");
+          el.className = "air-target";
+          el.style.setProperty("--t-color", tObj.color);
+          el.style.setProperty("--t-glow", tObj.glow);
+          el.innerHTML = `
+            <div class="air-label">
+              <span>${escapeHtml(tObj.name)}</span>
+              <span class="alt-tag"></span>
+              <span class="seen-tag"></span>
+              <span class="fall-tag">ПАДАЄ</span>
+            </div>
+            <div class="air-icon-wrap">${getTargetSvg(tObj.canonical, 32)}</div>
+          `;
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectTarget(tObj.uid, false);
+          });
+          targetsOverlay.appendChild(el);
+          targetDomMap.set(tObj.uid, el);
+        }
+
+        el.classList.toggle("selected", tObj.uid === state.selectedId);
+        el.classList.toggle("falling", Boolean(tObj.isFalling));
+        el.style.transform = `translate(${curP.x.toFixed(1)}px, ${curP.y.toFixed(1)}px) translate(-50%, -50%)`;
+
+        const wrap = el.querySelector(".air-icon-wrap");
+        if (wrap) wrap.style.transform = `rotate(${smAngle.toFixed(1)}deg)`;
+
+        const altTag = el.querySelector(".alt-tag");
+        if (altTag) altTag.textContent = cur.alt >= 1000 ? `${(cur.alt / 1000).toFixed(1)}км` : `${Math.round(cur.alt)}м`;
+
+        const seenTag = el.querySelector(".seen-tag");
+        if (seenTag) {
+          if (tObj.seenCount > 1) {
+            seenTag.style.display = "inline";
+            seenTag.textContent = `×${tObj.seenCount}`;
+          } else {
+            seenTag.style.display = "none";
+          }
+        }
+        const fallTag = el.querySelector(".fall-tag");
+        if (fallTag) fallTag.style.display = tObj.isFalling ? "inline" : "none";
+
+        if (tObj.uid === state.followId) followPos = cur;
+        if (tObj.uid === state.selectedId) {
+          updateTelemetryDynamic(tObj, cur);
+        }
+      }
+
+      // Удаляем DOM-элементы исчезнувших целей
+      for (const [uid, el] of targetDomMap.entries()) {
+        if (!aliveIds.has(uid)) {
+          el.remove();
+          targetDomMap.delete(uid);
+        }
+        if (!allAliveIds.has(uid)) {
+          state.flightProgress.delete(uid);
+          state.smoothAngles.delete(uid);
+        }
+      }
+
+      if (followPos) {
+        map.jumpTo({ center: [followPos.lon, followPos.lat] });
+      }
+      if (state.orbiting) {
+        map.setBearing((map.getBearing() + 0.14) % 360);
+      }
+
+      updateCompassAndHud();
+    }
+
+    let lastFrameMs = performance.now();
+    function loop(nowMs) {
+      const dtSec = Math.min((nowMs - lastFrameMs) / 1000, 0.1);
+      lastFrameMs = nowMs;
+      if (state.mapLoaded) renderFrame(nowMs);
+      drawSnow(dtSec);
+      requestAnimationFrame(loop);
+    }
+
+    /* =====================================================================
+       6. ЗАГРУЗКА ДАННЫХ С API (Render)
+    ===================================================================== */
+    function setApiStatus(mode, text) {
+      const dot = document.getElementById("apiDot");
+      const label = document.getElementById("apiStatus");
+      dot.className = "api-dot" + (mode === "ok" ? " ok" : mode === "demo" ? " demo" : "");
+      label.textContent = text;
+    }
+
+    async function fetchLocations() {
+      try {
+        const res = await fetch(`${API_BASE}/locations`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.locations = data
+          .map(row => {
+            const coords = row.geometry?.coordinates;
+            if (!Array.isArray(coords) || coords.length < 2) return null;
+            const kind = row.kind || "place";
+            return {
+              id: row.id,
+              name: row.name,
+              region: row.region || "",
+              kind,
+              rank: KIND_RANK[kind] || 30,
+              lon: Number(coords[0]),
+              lat: Number(coords[1])
+            };
+          })
+          .filter(Boolean)
+          .sort((a, b) => b.rank - a.rank);
+
+        syncLocationsSource();
+        populateLocationSelect("");
+      } catch (err) {
+        console.error("Ошибка загрузки /locations:", err);
+      }
+    }
+
+    function populateLocationSelect(query) {
+      const sel = document.getElementById("locationSelect");
+      const q = String(query || "").trim().toLowerCase();
+      const list = q
+        ? state.locations.filter(l => l.name.toLowerCase().includes(q) || l.region.toLowerCase().includes(q))
+        : state.locations;
+      const limited = list.slice(0, 120);
+      sel.innerHTML = `<option value="">— Выбрать из radar_db (${list.length}) —</option>` +
+        limited.map(l => `<option value="${l.id}">${escapeHtml(l.name)}${l.region ? ` (${escapeHtml(l.region)})` : ""}</option>`).join("");
+    }
+
+    async function fetchTargets(isAuto = false) {
+      try {
+        const res = await fetch(`${API_BASE}/targets`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        const built = rows.map(r => buildTargetObject(r, false)).filter(Boolean);
+
+        // Звук и тост для новых живых целей
+        const newLiveIds = new Set();
+        for (const tObj of built) {
+          newLiveIds.add(tObj.rawId);
+          if (state.firstLoadDone && !state.knownLiveIds.has(tObj.rawId)) {
+            playPing();
+            showToast(tObj);
+          }
+        }
+        state.knownLiveIds = newLiveIds;
+        state.firstLoadDone = true;
+        state.liveTargets = built;
+
+        if (built.length === 0 && !state.userDisabledDemo && !state.demoEnabled) {
+          setApiStatus("ok", "API онлайн · целей нет");
+        } else {
+          setApiStatus("ok", `API онлайн · ${built.length} цел.`);
+        }
+        renderTargetList();
+      } catch (err) {
+        console.error("Ошибка загрузки /targets:", err);
+        setApiStatus(state.demoEnabled ? "demo" : "err", state.demoEnabled ? "ДЕМО-режим (API недоступен)" : "Ошибка API");
+        if (!isAuto) renderTargetList();
+      }
+    }
+
+    /* =====================================================================
+       7. СПИСОК ЦЕЛЕЙ, KPI, ТЕЛЕМЕТРИЯ И ВЫБОР
+    ===================================================================== */
+    function renderTargetList() {
+      const all = getAllTargetsUnfiltered();
+      const filtered = getActiveTargets();
+
+      document.getElementById("kpiTotal").textContent = all.length;
+      document.getElementById("kpiUav").textContent = all.filter(t => t.cat === "uav").length;
+      document.getElementById("kpiAir").textContent = all.filter(t => t.cat === "air").length;
+      document.getElementById("kpiMsl").textContent = all.filter(t => t.cat === "missile" || t.cat === "artillery").length;
+      document.getElementById("tabCount").textContent = filtered.length;
+
+      const listEl = document.getElementById("targetList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-msg">Активных целей нет.<br>Нажми <b>«Демо 3D»</b> сверху, чтобы проверить карту.</div>`;
+        return;
+      }
+
+      const nowMs = Date.now();
+      listEl.innerHTML = filtered.map(tObj => {
+        const ttl = formatTtl(tObj.expiresMs, nowMs);
+        const selCls = tObj.uid === state.selectedId ? " selected" : "";
+        const expCls = ttl.cls === "expired" ? " expired" : "";
+        return `
+          <div class="target-card${selCls}${expCls}" data-uid="${escapeHtml(tObj.uid)}">
+            <div class="tc-icon">${getTargetSvg(tObj.canonical, 26)}</div>
+            <div class="tc-body">
+              <div class="tc-head">
+                <span class="tc-name-wrap">
+                  <span class="status-led${tObj.arrived ? " parked" : ""}" data-led-uid="${escapeHtml(tObj.uid)}"></span>
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(tObj.name)}</span>
+                </span>
+                <span class="tc-badges">
+                  ${tObj.seenCount > 1 ? `<span class="seen-badge">×${tObj.seenCount}</span>` : ""}
+                  <span class="tc-tag ${tObj.isDemo ? "demo" : "live"}">${tObj.isDemo ? "demo" : "live"}</span>
+                  ${!tObj.isDemo ? `<button class="del-x" data-del-id="${tObj.rawId}" type="button" title="Удалить">✕</button>` : ""}
+                </span>
+              </div>
+              <div class="tc-sub">${escapeHtml(tObj.locationName)} · ${escapeHtml(tObj.description)}</div>
+              <div class="tc-stats">
+                <span>${tObj.alt}м</span>
+                <span>${tObj.speed} км/ч</span>
+                <span>${tObj.bearing}° ${compassName(tObj.bearing)}</span>
+                <span class="ttl-chip ${ttl.cls}">${ttl.text}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".target-card").forEach(card => {
+        card.addEventListener("click", (e) => {
+          const delBtn = e.target.closest("[data-del-id]");
+          if (delBtn) {
+            e.stopPropagation();
+            deleteLiveTarget(Number(delBtn.dataset.delId));
+            return;
+          }
+          selectTarget(card.dataset.uid, true);
+        });
+      });
+    }
+
+    function selectTarget(uid, flyTo = false) {
+      state.selectedId = uid;
+      const tObj = getAllTargetsUnfiltered().find(x => x.uid === uid);
+      const card = document.getElementById("telemetryCard");
+      if (!tObj) {
+        card.classList.remove("open");
+        state.followId = null;
+        renderTargetList();
+        return;
+      }
+
+      document.getElementById("telIconBox").innerHTML = getTargetSvg(tObj.canonical, 28);
+      document.getElementById("telName").textContent = tObj.name;
+      document.getElementById("telMetaLine").textContent = `${tObj.locationName} · ${formatTime(tObj.time)}`;
+      document.getElementById("telMode").textContent = modeLabel(tObj.mode);
+      document.getElementById("telDiag").textContent = `${tObj.routeLenKm} км`;
+      document.getElementById("telSeen").textContent = `${tObj.channels.length} кан. / ×${tObj.seenCount}`;
+      document.getElementById("telChannels").innerHTML = tObj.channels
+        .map(ch => `<span class="tel-ch-pill">${escapeHtml(ch)}</span>`).join("");
+      document.getElementById("telDesc").textContent = tObj.description || "—";
+      document.getElementById("telDeleteBtn").style.display = tObj.isDemo ? "none" : "inline-flex";
+      document.getElementById("telFollowBtn").classList.toggle("active", state.followId === uid);
+      card.classList.add("open");
+
+      if (flyTo) {
+        map.flyTo({ center: [tObj.startLon, tObj.startLat], zoom: Math.max(map.getZoom(), 9.6), duration: 700 });
+      }
+      renderTargetList();
+    }
+
+    function updateTelemetryDynamic(tObj, cur) {
+      document.getElementById("telAlt").textContent = `${Math.round(cur.alt)} м`;
+      document.getElementById("telSpeed").textContent = `${tObj.speed} км/ч`;
+      document.getElementById("telCourse").textContent = `${tObj.bearing}° ${compassName(tObj.bearing)}`;
+      document.getElementById("telEta").textContent = formatEtaInfo(cur.lat, cur.lon, tObj);
+      const ttl = formatTtl(tObj.expiresMs);
+      const ttlEl = document.getElementById("telTtl");
+      ttlEl.textContent = ttl.text;
+      ttlEl.className = "v" + (ttl.cls ? ` ${ttl.cls}` : "");
+    }
+
+    async function deleteLiveTarget(id) {
+      try {
+        const res = await fetch(`${API_BASE}/targets/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (state.selectedId === `live-${id}`) selectTarget(null);
+        await fetchTargets(false);
+      } catch (err) {
+        console.error("Ошибка удаления:", err);
+      }
+    }
+
+    /* =====================================================================
+       8. ПИКЕР ТИПОВ ЦЕЛЕЙ, ФОРМА, КНОПКИ И КАРТА
+    ===================================================================== */
+    function initTypePicker() {
+      const picker = document.getElementById("typePicker");
+      const menu = document.getElementById("pickerMenu");
+      const trigger = document.getElementById("pickerTrigger");
+
+      function updateTrigger(name) {
+        const def = resolveTargetDef(name);
+        state.selectedType = name;
+        document.getElementById("pickerTriggerIcon").innerHTML = getTargetSvg(def.canonical, 24);
+        document.getElementById("pickerTriggerLabel").textContent = name;
+        document.getElementById("pickerTriggerCat").textContent = CAT_LABELS[def.cat] || def.cat;
+        document.getElementById("altInput").value = def.alt;
+        document.getElementById("speedInput").value = def.speed;
+        menu.querySelectorAll(".picker-row").forEach(r => r.classList.toggle("active", r.dataset.name === name));
+      }
+
+      menu.innerHTML = TARGET_NAMES.map(name => {
+        const def = resolveTargetDef(name);
+        return `
+          <button class="picker-row${name === state.selectedType ? " active" : ""}" data-name="${escapeHtml(name)}" type="button">
+            <span class="picker-row-icon">${getTargetSvg(def.canonical, 22)}</span>
+            <span class="picker-row-name">${escapeHtml(name)}</span>
+            <span class="picker-row-cat">${CAT_LABELS[def.cat] || def.cat}</span>
+          </button>
+        `;
+      }).join("");
+
+      menu.querySelectorAll(".picker-row").forEach(row => {
+        row.addEventListener("click", () => {
+          updateTrigger(row.dataset.name);
+          picker.classList.remove("open");
+        });
+      });
+
+      trigger.addEventListener("click", () => picker.classList.toggle("open"));
+      document.addEventListener("click", (e) => {
+        if (!picker.contains(e.target)) picker.classList.remove("open");
+      });
+      updateTrigger(state.selectedType);
+    }
+
+    function updateCompassAndHud() {
+      const brg = map.getBearing();
+      const pitch = map.getPitch();
+      const z = map.getZoom();
+      document.getElementById("compassNeedle").style.transform = `rotate(${-brg}deg)`;
+      document.getElementById("camStats").textContent = `PITCH ${Math.round(pitch)}° · BRG ${Math.round(brg)}° · Z ${z.toFixed(1)}`;
+    }
+
+    function setBaseLayer(layerKey) {
+      const vis = {
+        dark: ["lyr-dark-base", "lyr-dark-ref"],
+        streets: ["lyr-streets"],
+        sat: ["lyr-sat"],
+        topo: ["lyr-topo"]
+      };
+      ["lyr-dark-base", "lyr-dark-ref", "lyr-streets", "lyr-sat", "lyr-topo"].forEach(id => {
+        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", (vis[layerKey] || vis.dark).includes(id) ? "visible" : "none");
+      });
+      document.querySelectorAll("[data-layer]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.layer === layerKey);
+      });
+    }
+
+    function bindEvents() {
+      // Вкладки
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".tab-content").forEach(c => c.classList.toggle("active", c.id === `tab-${btn.dataset.tab}`));
+        });
+      });
+
+      // Фильтры
+      document.querySelectorAll("#filterChips .chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          state.filter = chip.dataset.filter;
+          document.querySelectorAll("#filterChips .chip").forEach(c => c.classList.toggle("active", c === chip));
+          renderTargetList();
+        });
+      });
+
+      // Верхние кнопки
+      document.getElementById("demoBtn").addEventListener("click", (e) => {
+        state.demoEnabled = !state.demoEnabled;
+        state.userDisabledDemo = !state.demoEnabled;
+        e.currentTarget.classList.toggle("active", state.demoEnabled);
+        renderTargetList();
+      });
+      document.getElementById("snowBtn").addEventListener("click", (e) => {
+        state.snowEnabled = !state.snowEnabled;
+        e.currentTarget.classList.toggle("active", state.snowEnabled);
+      });
+      document.getElementById("soundBtn").addEventListener("click", (e) => {
+        state.soundEnabled = !state.soundEnabled;
+        e.currentTarget.textContent = state.soundEnabled ? "🔊" : "🔇";
+        e.currentTarget.classList.toggle("active", state.soundEnabled);
+        if (state.soundEnabled) playPing();
+      });
+      document.getElementById("toggleSideBtn").addEventListener("click", () => {
+        document.getElementById("sidePanel").classList.toggle("collapsed");
+      });
+
+      document.getElementById("refreshBtn").addEventListener("click", () => fetchTargets(false));
+      document.getElementById("clearAllBtn").addEventListener("click", async () => {
+        if (!confirm("Удалить все живые цели из базы?")) return;
+        await fetch(`${API_BASE}/targets`, { method: "DELETE" });
+        selectTarget(null);
+        await fetchTargets(false);
+      });
+
+      // Телеметрия
+      document.getElementById("telCloseBtn").addEventListener("click", () => selectTarget(null));
+      document.getElementById("telReplayBtn").addEventListener("click", () => {
+        if (!state.selectedId) return;
+        const tObj = getAllTargetsUnfiltered().find(x => x.uid === state.selectedId);
+        if (tObj) state.flightProgress.set(tObj.uid, { key: getRouteKey(tObj), startedAtMs: performance.now(), forceOnce: true });
+      });
+      document.getElementById("telFollowBtn").addEventListener("click", (e) => {
+        state.followId = state.followId === state.selectedId ? null : state.selectedId;
+        e.currentTarget.classList.toggle("active", Boolean(state.followId));
+      });
+      document.getElementById("telDeleteBtn").addEventListener("click", () => {
+        const tObj = getAllTargetsUnfiltered().find(x => x.uid === state.selectedId);
+        if (tObj && !tObj.isDemo) deleteLiveTarget(tObj.rawId);
+      });
+
+      // Слои и камера
+      document.querySelectorAll("[data-layer]").forEach(btn => {
+        btn.addEventListener("click", () => setBaseLayer(btn.dataset.layer));
+      });
+      document.getElementById("toggleRingsBtn").addEventListener("click", (e) => {
+        state.showRings = !state.showRings;
+        e.currentTarget.classList.toggle("active", state.showRings);
+        const vis = state.showRings ? "visible" : "none";
+        if (map.getLayer("rings-glow")) map.setLayoutProperty("rings-glow", "visibility", vis);
+        if (map.getLayer("rings-core")) map.setLayoutProperty("rings-core", "visibility", vis);
+      });
+      document.getElementById("toggleLocsBtn").addEventListener("click", (e) => {
+        state.showLocs = !state.showLocs;
+        e.currentTarget.classList.toggle("active", state.showLocs);
+        if (map.getLayer("locs-dots")) map.setLayoutProperty("locs-dots", "visibility", state.showLocs ? "visible" : "none");
+      });
+      document.getElementById("toggleTrailsBtn").addEventListener("click", (e) => {
+        state.showTrails = !state.showTrails;
+        e.currentTarget.classList.toggle("active", state.showTrails);
+      });
+
+      document.getElementById("compassBtn").addEventListener("click", () => map.easeTo({ bearing: 0, duration: 400 }));
+      document.getElementById("view2dBtn").addEventListener("click", () => {
+        map.easeTo({ pitch: 0, duration: 500 });
+        document.getElementById("view2dBtn").classList.add("active");
+        document.getElementById("view3dBtn").classList.remove("active");
+      });
+      document.getElementById("view3dBtn").addEventListener("click", () => {
+        map.easeTo({ pitch: 56, duration: 500 });
+        document.getElementById("view3dBtn").classList.add("active");
+        document.getElementById("view2dBtn").classList.remove("active");
+      });
+      document.getElementById("overviewBtn").addEventListener("click", () => {
+        state.followId = null;
+        map.flyTo({ center: [35.38, 47.48], zoom: 8.2, pitch: 52, bearing: -14, duration: 700 });
+      });
+      document.getElementById("fitAllBtn").addEventListener("click", () => {
+        const list = getActiveTargets();
+        if (list.length === 0) return;
+        const b = new maplibregl.LngLatBounds();
+        list.forEach(t => b.extend([t.startLon, t.startLat]));
+        map.fitBounds(b, { padding: 90, maxZoom: 10.5, duration: 700 });
+      });
+      document.getElementById("orbitBtn").addEventListener("click", (e) => {
+        state.orbiting = !state.orbiting;
+        e.currentTarget.classList.toggle("active", state.orbiting);
+      });
+      document.getElementById("zoomInBtn").addEventListener("click", () => map.zoomIn());
+      document.getElementById("zoomOutBtn").addEventListener("click", () => map.zoomOut());
+
+      // Поиск и выбор локации
+      document.getElementById("locationSearch").addEventListener("input", (e) => populateLocationSelect(e.target.value));
+      document.getElementById("locationSelect").addEventListener("change", (e) => {
+        const loc = state.locations.find(l => String(l.id) === e.target.value);
+        if (loc) {
+          document.getElementById("latInput").value = loc.lat.toFixed(5);
+          document.getElementById("lonInput").value = loc.lon.toFixed(5);
+        }
+      });
+
+      const brgInput = document.getElementById("bearingInput");
+      brgInput.addEventListener("input", () => {
+        document.getElementById("bearingLabel").textContent = `${brgInput.value}° ${compassName(Number(brgInput.value))}`;
+      });
+
+      // Выбор точек кликом по карте
+      document.getElementById("pickStartBtn").addEventListener("click", () => {
+        state.pickMode = "start";
+        document.getElementById("map").classList.add("pick-mode");
+      });
+      document.getElementById("pickDestBtn").addEventListener("click", () => {
+        state.pickMode = "dest";
+        document.getElementById("map").classList.add("pick-mode");
+      });
+
+      map.on("mousemove", (e) => {
+        document.getElementById("cursorCoords").textContent = `LAT ${e.lngLat.lat.toFixed(4)} · LON ${e.lngLat.lng.toFixed(4)}`;
+      });
+      map.on("click", (e) => {
+        if (state.pickMode === "start") {
+          document.getElementById("latInput").value = e.lngLat.lat.toFixed(5);
+          document.getElementById("lonInput").value = e.lngLat.lng.toFixed(5);
+          state.pickMode = null;
+          document.getElementById("map").classList.remove("pick-mode");
+        } else if (state.pickMode === "dest") {
+          document.getElementById("destLatInput").value = e.lngLat.lat.toFixed(5);
+          document.getElementById("destLonInput").value = e.lngLat.lng.toFixed(5);
+          state.pickMode = null;
+          document.getElementById("map").classList.remove("pick-mode");
+        }
+      });
+
+      // Отправка новой цели на API
+      document.getElementById("tab-add").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msgEl = document.getElementById("formMsg");
+        msgEl.className = "form-msg";
+        msgEl.textContent = "Отправка...";
+
+        const lat = parseFloat(document.getElementById("latInput").value);
+        const lon = parseFloat(document.getElementById("lonInput").value);
+        const locId = document.getElementById("locationSelect").value;
+        const dLat = document.getElementById("destLatInput").value;
+        const dLon = document.getElementById("destLonInput").value;
+        const mode = document.getElementById("flightModeSelect").value;
+        const alt = document.getElementById("altInput").value;
+        const speed = document.getElementById("speedInput").value;
+        const bearing = document.getElementById("bearingInput").value;
+        const userDesc = document.getElementById("descInput").value.trim();
+
+        const metaParts = [];
+        if (userDesc) metaParts.push(userDesc);
+        if (mode !== "auto") metaParts.push(`траект=${mode}`);
+        if (dLat && dLon) metaParts.push(`цель=${dLat},${dLon}`);
+        else metaParts.push(`курс=${bearing}`);
+        if (alt) metaParts.push(`выс=${alt}`);
+        if (speed) metaParts.push(`скор=${speed}`);
+
+        const payload = {
+          target_type: state.selectedType,
+          description: metaParts.join(" | "),
+          source_channel: document.getElementById("channelInput").value.trim() || "manual",
+          status: document.getElementById("statusSelect").value
+        };
+        if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+          payload.lat = lat;
+          payload.lon = lon;
+        } else if (locId) {
+          payload.location_id = Number(locId);
+        } else {
+          msgEl.textContent = "Выбери локацию или укажи координаты.";
+          return;
+        }
+
+        try {
+          const res = await fetch(`${API_BASE}/targets`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          msgEl.className = "form-msg ok";
+          msgEl.textContent = "Цель добавлена!";
+          await fetchTargets(false);
+        } catch (err) {
+          msgEl.textContent = `Ошибка: ${err.message}`;
+        }
+      });
+    }
+
+    // Часы в шапке
+    function tickClock() {
+      document.getElementById("clockPill").textContent =
+        new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // Старт
+    initTypePicker();
+    bindEvents();
+    setBaseLayer("dark");
+
+    map.on("load", () => {
+      state.mapLoaded = true;
+      fetchLocations();
+      fetchTargets(false);
+      requestAnimationFrame(loop);
+    });
+
+    setInterval(() => {
+      if (document.getElementById("autoRefresh").checked) {
+        fetchTargets(true);
+      }
+    }, 5000);
+  </script>
+</body>
+</html>
