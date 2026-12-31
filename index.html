@@ -80,7 +80,6 @@
       z-index: 130;
     }
 
-    /* Живое мерцание пламени у реактивных БпЛА, баллистики и РСЗВ */
     @keyframes flameFlicker {
       0%, 100% { transform: scaleY(0.92); opacity: 0.92; }
       50% { transform: scaleY(1.22); opacity: 1; }
@@ -96,7 +95,6 @@
       50% { transform: scale(1.25); opacity: 1; }
     }
 
-    /* Тактические уголки по периметру экрана */
     .hud-corners {
       position: fixed;
       inset: 8px;
@@ -115,7 +113,6 @@
     .hud-corners .bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-radius: 0 0 0 3px; }
     .hud-corners .br { bottom: 0; right: 0; border-width: 0 2px 2px 0; border-radius: 0 0 3px 0; }
 
-    /* Верхняя HUD-панель с деликатной новогодней гирляндой */
     .topbar {
       position: fixed;
       top: 12px;
@@ -327,7 +324,6 @@
     }
     .btn.icon-btn { padding: 5px 8px; }
 
-    /* Левая стеклянная панель */
     .side-panel {
       position: fixed;
       top: 72px;
@@ -608,7 +604,6 @@
       border-radius: 10px;
     }
 
-    /* Кастомный пикер типов целей (как на скринах: тёмные строки + красная рамка на активной) */
     .type-picker {
       position: relative;
     }
@@ -724,7 +719,6 @@
       text-transform: uppercase;
     }
 
-    /* Форма добавления цели */
     .form-row { display: flex; flex-direction: column; gap: 4px; }
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .field-lbl {
@@ -766,7 +760,6 @@
     }
     .form-msg.ok { color: #86efac; }
 
-    /* Карточка телеметрии выбранной цели справа */
     .telemetry-card {
       position: fixed;
       top: 72px;
@@ -869,7 +862,6 @@
       gap: 6px;
     }
 
-    /* Уведомления (тосты) о новых живых целях */
     .toast-stack {
       position: fixed;
       bottom: 42px;
@@ -902,7 +894,6 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Док слоёв и 3D-управления справа внизу */
     .right-dock {
       position: fixed;
       right: 12px;
@@ -948,7 +939,6 @@
       transition: transform 0.08s linear;
     }
 
-    /* Нижняя телеметрическая строка */
     .bottom-hud {
       position: fixed;
       left: 12px;
@@ -973,7 +963,6 @@
       pointer-events: auto;
     }
 
-    /* 3D-маркеры воздушных целей */
     .air-target {
       position: absolute;
       left: 0;
@@ -1075,7 +1064,6 @@
   </style>
 </head>
 <body>
-  <!-- Общая библиотека металлических градиентов для всех 18 иконок -->
   <svg id="iconDefs" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden;">
     <defs>
       <linearGradient id="gSteelWing" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1157,7 +1145,6 @@
     <span class="bl"></span><span class="br"></span>
   </div>
 
-  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
   <header class="topbar">
     <div class="garland" id="garland"></div>
 
@@ -1216,14 +1203,12 @@
     </div>
   </header>
 
-  <!-- ЛЕВАЯ ПАНЕЛЬ -->
   <aside class="side-panel" id="sidePanel">
     <div class="tabs-bar">
       <button class="tab-btn active" data-tab="list" type="button">Цели (<span id="tabCount">0</span>)</button>
       <button class="tab-btn" data-tab="add" type="button">+ Добавить цель</button>
     </div>
 
-    <!-- Вкладка: Список -->
     <div class="tab-content active" id="tab-list">
       <div class="chips-row" id="filterChips">
         <button class="chip active" data-filter="all" type="button">Все</button>
@@ -1249,7 +1234,6 @@
       </div>
     </div>
 
-    <!-- Вкладка: Добавить цель -->
     <form class="tab-content" id="tab-add">
       <div class="form-row">
         <label class="field-lbl">Тип цели (18 тактических иконок)</label>
@@ -1340,7 +1324,6 @@
     </form>
   </aside>
 
-  <!-- КАРТОЧКА ТЕЛЕМЕТРИИ ВЫБРАННОЙ ЦЕЛИ -->
   <section class="telemetry-card" id="telemetryCard">
     <div class="tel-head">
       <div class="tel-title">
@@ -1374,10 +1357,8 @@
     </div>
   </section>
 
-  <!-- ВСПЛЫВАЮЩИЕ ТОСТЫ НОВЫХ ЖИВЫХ ЦЕЛЕЙ -->
   <div class="toast-stack" id="toastStack"></div>
 
-  <!-- ДОК КАМЕРЫ И СЛОЁВ -->
   <div class="right-dock">
     <div class="dock-card">
       <div class="dock-row">
@@ -1412,7 +1393,6 @@
     </div>
   </div>
 
-  <!-- НИЖНЯЯ HUD-СТРОКА -->
   <div class="bottom-hud">
     <div class="hud-chip" id="cursorCoords">LAT 47.8388 · LON 35.1396</div>
     <div class="hud-chip" id="camStats">PITCH 56° · BRG -14° · Z 8.6</div>
@@ -1420,15 +1400,10 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script>
-    // На локальном ПК через file:// стучимся на 127.0.0.1:8000, на VPS через Nginx — на относительный путь
-   const API_BASE = "https://shield-zp-api.onrender.com";
+    const API_BASE = "https://shield-zp-api.onrender.com";
     const ZP_CENTER = { lat: 47.8388, lon: 35.1396 };
-    // true -> цели в режиме «Демо 3D» продолжают повторять полёт; false -> тоже останавливаются в конце
     const LOOP_DEMO_TARGETS = true;
 
-    /* =====================================================================
-       1. СЛОВАРЬ ВСЕХ 18 ТИПОВ ЦЕЛЕЙ + ДЕТАЛИЗИРОВАННЫЕ МЕТАЛЛИЧЕСКИЕ SVG
-    ===================================================================== */
     const CAT_LABELS = {
       uav: "БпЛА",
       air: "Авіа",
@@ -1747,9 +1722,6 @@
       }
     }
 
-    /* =====================================================================
-       2. ГИРЛЯНДА И КАРТА MAPLIBRE GL JS (3D + GPU-СЛОЙ ЛОКАЦИЙ)
-    ===================================================================== */
     const garlandEl = document.getElementById("garland");
     const bulbClasses = ["g", "c", "w", "g", "r", "c", "w", "g"];
     for (let i = 0; i < 28; i++) {
@@ -1906,9 +1878,6 @@
       antialias: true
     });
 
-    /* =====================================================================
-       3. СОСТОЯНИЕ И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
-    ===================================================================== */
     const state = {
       mapLoaded: false,
       locations: [],
@@ -2030,7 +1999,6 @@
       ].join("|");
     }
 
-    // Плавное торможение к конечной точке (не дёргается при остановке)
     function easeOutDecel(p) {
       const x = Math.min(Math.max(p, 0), 1);
       return 1 - Math.pow(1 - x, 2.2);
@@ -2374,9 +2342,6 @@
       return merged.filter(t => t.cat === state.filter);
     }
 
-    /* =====================================================================
-       4. ЗВУКОВОЙ СОНАР-ПИНГ, ТОСТЫ И НОВОГОДНИЙ СНЕГ
-    ===================================================================== */
     let audioCtx = null;
     function playPing() {
       if (!state.soundEnabled) return;
@@ -2448,9 +2413,6 @@
       }
     }
 
-    /* =====================================================================
-       5. GPU-СЛОЙ ЛОКАЦИЙ + CANVAS-ПОДПИСИ + 3D-ОТРИСОВКА ЦЕЛЕЙ
-    ===================================================================== */
     function syncLocationsSource() {
       if (!state.mapLoaded) return;
       const src = map.getSource("locations");
@@ -2582,7 +2544,6 @@
             t = 1;
             arrived = true;
           } else {
-            // Плавное торможение при подлёте к финишу
             t = easeOutDecel(rawProgress);
           }
         }
@@ -2597,7 +2558,6 @@
         const curP = project3D(cur.lon, cur.lat, cur.alt);
 
         const dtLook = 0.015;
-                const dtLook = 0.015;
         const lookT = tObj.mode === "orbit" ? (t + dtLook) % 1 : Math.min(1, t + dtLook);
         const backT = tObj.mode === "orbit" ? (t - dtLook + 1) % 1 : Math.max(0, t - dtLook);
         const nextPt = evaluateRoute(tObj, lookT);
@@ -2613,7 +2573,6 @@
         }
         state.smoothAngles.set(tObj.uid, smAngle);
 
-        // Траектория (линия полёта + вертикальная тень к земле)
         if (state.showTrails) {
           const steps = 36;
           ctx.beginPath();
@@ -2629,7 +2588,6 @@
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Вертикальная ножка высоты
           if (curP.lift > 2 && pitch > 12) {
             ctx.beginPath();
             ctx.moveTo(curP.gx, curP.gy);
@@ -2645,7 +2603,6 @@
           }
         }
 
-        // Создаём или обновляем 3D-маркер цели
         let el = targetDomMap.get(tObj.uid);
         if (!el) {
           el = document.createElement("div");
@@ -2697,7 +2654,6 @@
         }
       }
 
-      // Удаляем DOM-элементы исчезнувших целей
       for (const [uid, el] of targetDomMap.entries()) {
         if (!aliveIds.has(uid)) {
           el.remove();
@@ -2728,9 +2684,6 @@
       requestAnimationFrame(loop);
     }
 
-    /* =====================================================================
-       6. ЗАГРУЗКА ДАННЫХ С API (Render)
-    ===================================================================== */
     function setApiStatus(mode, text) {
       const dot = document.getElementById("apiDot");
       const label = document.getElementById("apiStatus");
@@ -2786,7 +2739,6 @@
         const rows = await res.json();
         const built = rows.map(r => buildTargetObject(r, false)).filter(Boolean);
 
-        // Звук и тост для новых живых целей
         const newLiveIds = new Set();
         for (const tObj of built) {
           newLiveIds.add(tObj.rawId);
@@ -2812,9 +2764,6 @@
       }
     }
 
-    /* =====================================================================
-       7. СПИСОК ЦЕЛЕЙ, KPI, ТЕЛЕМЕТРИЯ И ВЫБОР
-    ===================================================================== */
     function renderTargetList() {
       const all = getAllTargetsUnfiltered();
       const filtered = getActiveTargets();
@@ -2928,9 +2877,6 @@
       }
     }
 
-    /* =====================================================================
-       8. ПИКЕР ТИПОВ ЦЕЛЕЙ, ФОРМА, КНОПКИ И КАРТА
-    ===================================================================== */
     function initTypePicker() {
       const picker = document.getElementById("typePicker");
       const menu = document.getElementById("pickerMenu");
@@ -2996,7 +2942,6 @@
     }
 
     function bindEvents() {
-      // Вкладки
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
@@ -3004,7 +2949,6 @@
         });
       });
 
-      // Фильтры
       document.querySelectorAll("#filterChips .chip").forEach(chip => {
         chip.addEventListener("click", () => {
           state.filter = chip.dataset.filter;
@@ -3013,7 +2957,6 @@
         });
       });
 
-      // Верхние кнопки
       document.getElementById("demoBtn").addEventListener("click", (e) => {
         state.demoEnabled = !state.demoEnabled;
         state.userDisabledDemo = !state.demoEnabled;
@@ -3042,7 +2985,6 @@
         await fetchTargets(false);
       });
 
-      // Телеметрия
       document.getElementById("telCloseBtn").addEventListener("click", () => selectTarget(null));
       document.getElementById("telReplayBtn").addEventListener("click", () => {
         if (!state.selectedId) return;
@@ -3058,7 +3000,6 @@
         if (tObj && !tObj.isDemo) deleteLiveTarget(tObj.rawId);
       });
 
-      // Слои и камера
       document.querySelectorAll("[data-layer]").forEach(btn => {
         btn.addEventListener("click", () => setBaseLayer(btn.dataset.layer));
       });
@@ -3108,7 +3049,6 @@
       document.getElementById("zoomInBtn").addEventListener("click", () => map.zoomIn());
       document.getElementById("zoomOutBtn").addEventListener("click", () => map.zoomOut());
 
-      // Поиск и выбор локации
       document.getElementById("locationSearch").addEventListener("input", (e) => populateLocationSelect(e.target.value));
       document.getElementById("locationSelect").addEventListener("change", (e) => {
         const loc = state.locations.find(l => String(l.id) === e.target.value);
@@ -3123,7 +3063,6 @@
         document.getElementById("bearingLabel").textContent = `${brgInput.value}° ${compassName(Number(brgInput.value))}`;
       });
 
-      // Выбор точек кликом по карте
       document.getElementById("pickStartBtn").addEventListener("click", () => {
         state.pickMode = "start";
         document.getElementById("map").classList.add("pick-mode");
@@ -3150,7 +3089,6 @@
         }
       });
 
-      // Отправка новой цели на API
       document.getElementById("tab-add").addEventListener("submit", async (e) => {
         e.preventDefault();
         const msgEl = document.getElementById("formMsg");
@@ -3208,7 +3146,6 @@
       });
     }
 
-    // Часы в шапке
     function tickClock() {
       document.getElementById("clockPill").textContent =
         new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -3216,7 +3153,6 @@
     tickClock();
     setInterval(tickClock, 1000);
 
-    // Старт
     initTypePicker();
     bindEvents();
     setBaseLayer("dark");
