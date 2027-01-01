@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Щит Запоріжжя — 3D Моніторинг</title>
+  <title>Щит Запоріжжя — 2D Моніторинг</title>
   <link
     rel="stylesheet"
     href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
@@ -350,7 +350,7 @@
 
     .tabs-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 0.85fr;
       gap: 4px;
       padding: 7px;
       border-bottom: 1px solid var(--border-soft);
@@ -386,10 +386,12 @@
 
     .tab-content::-webkit-scrollbar,
     .target-list::-webkit-scrollbar,
-    .picker-menu::-webkit-scrollbar { width: 5px; }
+    .picker-menu::-webkit-scrollbar,
+    .chat-messages::-webkit-scrollbar { width: 5px; }
     .tab-content::-webkit-scrollbar-thumb,
     .target-list::-webkit-scrollbar-thumb,
-    .picker-menu::-webkit-scrollbar-thumb {
+    .picker-menu::-webkit-scrollbar-thumb,
+    .chat-messages::-webkit-scrollbar-thumb {
       background: rgba(148, 163, 184, 0.34);
       border-radius: 4px;
     }
@@ -602,6 +604,52 @@
       color: var(--muted);
       border: 1px dashed rgba(148, 163, 184, 0.28);
       border-radius: 10px;
+    }
+
+    /* ЧАТ */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: calc(100vh - 220px);
+      max-height: 460px;
+      min-height: 220px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 2px;
+    }
+    .chat-msg {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 12px;
+      line-height: 1.38;
+      word-break: break-word;
+    }
+    .chat-msg.me {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      align-self: flex-end;
+      max-width: 92%;
+    }
+    .chat-msg-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 9.5px;
+      font-family: var(--mono);
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .chat-form {
+      display: flex;
+      gap: 6px;
     }
 
     .type-picker {
@@ -833,20 +881,6 @@
     .tel-cell .v.warn { color: #fdba74; }
     .tel-cell .v.expired { color: #fca5a5; }
     .tel-cell .v.wide { font-size: 11.2px; }
-    .tel-channels {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    .tel-ch-pill {
-      font-family: var(--mono);
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 5px;
-      color: #bae6fd;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-    }
     .tel-desc {
       font-size: 11.5px;
       color: #cbd5e1;
@@ -920,23 +954,6 @@
       display: flex;
       align-items: center;
       gap: 4px;
-    }
-    .compass-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-    }
-    .compass-needle {
-      width: 16px;
-      height: 16px;
-      transition: transform 0.08s linear;
     }
 
     .bottom-hud {
@@ -1057,7 +1074,7 @@
       .kpi-strip { display: none; }
     }
     @media (max-width: 600px) {
-      .side-panel { width: calc(100vw - 24px); max-height: 52vh; }
+      .side-panel { width: calc(100vw - 24px); max-height: 56vh; }
       .telemetry-card { width: calc(100vw - 24px); top: auto; bottom: 86px; }
       .clock-pill { display: none; }
     }
@@ -1176,13 +1193,11 @@
       <div class="brand-text">
         <div class="brand-title">
           <span>ЩИТ ЗАПОРІЖЖЯ</span>
-          <span class="ny-badge">❄ 2027 · 3D</span>
+          <span class="ny-badge">❄ 2027 · 2D</span>
         </div>
         <div class="brand-sub">
           <span id="apiDot" class="api-dot"></span>
           <span id="apiStatus">Подключение к API...</span>
-          <span style="opacity:.45;">|</span>
-          <span style="color:#7dd3fc;">t.me/shitzp1</span>
         </div>
       </div>
     </div>
@@ -1196,7 +1211,7 @@
 
     <div class="top-actions">
       <span id="clockPill" class="clock-pill">--:--:--</span>
-      <button id="demoBtn" class="btn gold" type="button" title="Включить/выключить 3D демонстрацию">Демо 3D</button>
+      <button id="demoBtn" class="btn gold" type="button" title="Включить/выключить демонстрацию">Демо</button>
       <button id="snowBtn" class="btn active icon-btn" type="button" title="Новогодний снег">❄</button>
       <button id="soundBtn" class="btn icon-btn" type="button" title="Звуковой пинг при новых целях">🔇</button>
       <button id="toggleSideBtn" class="btn" type="button">Панель</button>
@@ -1206,7 +1221,8 @@
   <aside class="side-panel" id="sidePanel">
     <div class="tabs-bar">
       <button class="tab-btn active" data-tab="list" type="button">Цели (<span id="tabCount">0</span>)</button>
-      <button class="tab-btn" data-tab="add" type="button">+ Добавить цель</button>
+      <button class="tab-btn" data-tab="add" type="button">+ Цель</button>
+      <button class="tab-btn" data-tab="chat" type="button">Чат</button>
     </div>
 
     <div class="tab-content active" id="tab-list">
@@ -1311,7 +1327,7 @@
       </div>
 
       <div class="form-grid-2">
-        <input id="channelInput" placeholder="Канал" value="manual" />
+        <input id="channelInput" placeholder="Источник" value="manual" />
         <select id="statusSelect">
           <option value="active">active</option>
           <option value="tracking">tracking</option>
@@ -1319,9 +1335,23 @@
         </select>
       </div>
 
-      <button class="btn danger" type="submit">Запустить на 3D-карту</button>
+      <button class="btn danger" type="submit">Запустить на карту</button>
       <div class="form-msg" id="formMsg"></div>
     </form>
+
+    <div class="tab-content" id="tab-chat">
+      <div class="chat-box">
+        <div class="list-meta-row">
+          <span>Локальный чат / заметки</span>
+          <button id="chatClearBtn" class="btn" type="button" style="padding:2px 7px;font-size:10px;">Очистить</button>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" placeholder="Написать сообщение..." autocomplete="off" />
+          <button class="btn danger" type="submit">Отпр.</button>
+        </form>
+      </div>
+    </div>
   </aside>
 
   <section class="telemetry-card" id="telemetryCard">
@@ -1342,12 +1372,8 @@
       <div class="tel-cell"><div class="k">Траектория</div><div class="v wide" id="telMode">—</div></div>
       <div class="tel-cell"><div class="k">Диагональ (путь)</div><div class="v wide" id="telDiag">—</div></div>
       <div class="tel-cell"><div class="k">До Запорожья</div><div class="v wide" id="telEta">—</div></div>
-      <div class="tel-cell"><div class="k">Каналов / подтв.</div><div class="v gold" id="telSeen">—</div></div>
+      <div class="tel-cell"><div class="k">Подтверждений</div><div class="v gold" id="telSeen">—</div></div>
       <div class="tel-cell"><div class="k">До пропадания</div><div class="v" id="telTtl">—</div></div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:4px;">
-      <div class="k" style="font-size:9.2px;text-transform:uppercase;color:var(--muted);letter-spacing:0.45px;">Названия каналов</div>
-      <div class="tel-channels" id="telChannels"></div>
     </div>
     <div class="tel-desc" id="telDesc">—</div>
     <div class="tel-actions">
@@ -1376,17 +1402,8 @@
 
     <div class="dock-card">
       <div class="dock-row">
-        <button class="compass-btn" id="compassBtn" type="button" title="Сбросить север">
-          <svg class="compass-needle" id="compassNeedle" viewBox="0 0 24 24">
-            <polygon points="12,2 15.5,12 12,10 8.5,12" fill="#ff3b30" />
-            <polygon points="12,22 15.5,12 12,14 8.5,12" fill="#e0f2fe" />
-          </svg>
-        </button>
-        <button class="btn" id="view2dBtn" type="button">2D</button>
-        <button class="btn active" id="view3dBtn" type="button">3D</button>
         <button class="btn" id="overviewBtn" type="button">Огляд</button>
         <button class="btn" id="fitAllBtn" type="button" title="Показать все активные цели">Все</button>
-        <button class="btn gold" id="orbitBtn" type="button">Облёт</button>
         <button class="btn" id="zoomInBtn" type="button">+</button>
         <button class="btn" id="zoomOutBtn" type="button">−</button>
       </div>
@@ -1395,7 +1412,7 @@
 
   <div class="bottom-hud">
     <div class="hud-chip" id="cursorCoords">LAT 47.8388 · LON 35.1396</div>
-    <div class="hud-chip" id="camStats">PITCH 56° · BRG -14° · Z 8.6</div>
+    <div class="hud-chip" id="camStats">2D · Z 8.4</div>
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -1403,6 +1420,32 @@
     const API_BASE = "https://shield-zp-api.onrender.com";
     const ZP_CENTER = { lat: 47.8388, lon: 35.1396 };
     const LOOP_DEMO_TARGETS = true;
+    const SETTINGS_KEY = "shield_zp_settings_v2";
+    const CHAT_KEY = "shield_zp_chat_v1";
+
+    function loadSettings() {
+      try {
+        return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+          baseLayer: state.baseLayer,
+          showRings: state.showRings,
+          showLocs: state.showLocs,
+          showTrails: state.showTrails,
+          snowEnabled: state.snowEnabled,
+          soundEnabled: state.soundEnabled,
+          demoEnabled: state.demoEnabled
+        }));
+      } catch (_) {}
+    }
+
+    const saved = loadSettings();
 
     const CAT_LABELS = {
       uav: "БпЛА",
@@ -1869,32 +1912,36 @@
       container: "map",
       style: mapStyle,
       center: [35.38, 47.48],
-      zoom: 8.6,
-      pitch: 56,
-      bearing: -14,
-      maxPitch: 70,
+      zoom: 8.4,
+      pitch: 0,
+      bearing: 0,
+      maxPitch: 0,
       minZoom: 5.5,
       maxZoom: 17.5,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
       antialias: true
     });
+    map.touchZoomRotate.disableRotation();
 
     const state = {
       mapLoaded: false,
       locations: [],
       liveTargets: [],
       demoTargets: [],
-      demoEnabled: false,
-      userDisabledDemo: false,
+      baseLayer: saved.baseLayer || "dark",
+      demoEnabled: Boolean(saved.demoEnabled),
+      userDisabledDemo: saved.demoEnabled === false,
       filter: "all",
       selectedType: "Шахед",
       selectedId: null,
       followId: null,
-      orbiting: false,
-      showRings: true,
-      showLocs: true,
-      showTrails: true,
-      snowEnabled: true,
-      soundEnabled: false,
+      showRings: saved.showRings !== undefined ? Boolean(saved.showRings) : true,
+      showLocs: saved.showLocs !== undefined ? Boolean(saved.showLocs) : true,
+      showTrails: saved.showTrails !== undefined ? Boolean(saved.showTrails) : true,
+      snowEnabled: saved.snowEnabled !== undefined ? Boolean(saved.snowEnabled) : true,
+      soundEnabled: Boolean(saved.soundEnabled),
       pickMode: null,
       knownLiveIds: new Set(),
       firstLoadDone: false,
@@ -1994,8 +2041,7 @@
         tObj.startLon.toFixed(4),
         tObj.endLat.toFixed(4),
         tObj.endLon.toFixed(4),
-        tObj.mode,
-        tObj.cycleSec.toFixed(2)
+        tObj.mode
       ].join("|");
     }
 
@@ -2027,15 +2073,9 @@
       return { text: `${mm}:${ss}`, cls: diffSec <= 120 ? "warn" : "" };
     }
 
-    function project3D(lon, lat, altMeters = 0) {
+    function project2D(lon, lat) {
       const g = map.project([lon, lat]);
-      const pitchRad = (map.getPitch() * Math.PI) / 180;
-      const zoom = map.getZoom();
-      const zoomScale = Math.min(Math.max(0.72 + (zoom - 7.5) * 0.14, 0.65), 1.45);
-      const lift = altMeters > 0
-        ? Math.min(Math.pow(altMeters / 100, 0.62) * 6.6 * Math.sin(pitchRad) * zoomScale, 215)
-        : 0;
-      return { x: g.x, y: g.y - lift, gx: g.x, gy: g.y, lift };
+      return { x: g.x, y: g.y, gx: g.x, gy: g.y, lift: 0 };
     }
 
     function parseMetaFromText(text, def) {
@@ -2141,8 +2181,6 @@
       let hash = 0;
       for (let i = 0; i < idKey.length; i++) hash = (hash * 31 + idKey.charCodeAt(i)) % 997;
 
-      const rawChannel = raw.source_channel || (isDemo ? "ДЕМО" : "manual");
-      const channels = String(rawChannel).split(",").map(s => s.trim()).filter(Boolean);
       const seenCount = Math.max(1, Number(raw.seen_count) || 1);
       const expiresMs = raw.expires_at ? parseApiTimestamp(raw.expires_at) : null;
 
@@ -2157,8 +2195,6 @@
         glow: def.glow,
         locationName: raw.location_name || `${lat.toFixed(3)}, ${lon.toFixed(3)}`,
         description: parsed.cleanDesc || (isDemo ? raw.description : "—"),
-        channel: rawChannel,
-        channels: channels.length ? channels : [isDemo ? "ДЕМО" : "manual"],
         seenCount,
         expiresMs,
         status: raw.status || "active",
@@ -2266,64 +2302,55 @@
           id: 1, target_type: "Су-34", location_name: "Мелітополь → Пришиб",
           lat: 46.8489, lon: 35.3653, destLat: 47.265, destLon: 35.325,
           mode: "curve", curve: -0.38, alt: 9200, speed: 980, cycleSec: 16,
-          seen_count: 3, source_channel: "eyes_everywhere_ua, gnilayachereha",
-          description: "Заход со стороны Мелитополя, отворот после пуска КАБ"
+          seen_count: 3, description: "Заход со стороны Мелитополя, отворот после пуска КАБ"
         },
         {
           id: 2, target_type: "КАБ", location_name: "Пришиб",
           lat: 47.255, lon: 35.322, destLat: 47.5667, destLon: 35.7833,
           mode: "glide", curve: 0.12, alt: 6800, speed: 700, cycleSec: 10.5,
-          seen_count: 2, source_channel: "gnilayachereha, operatyvnohlep",
-          description: "Планирующая авиабомба в направлении Оріхова"
+          seen_count: 2, description: "Планирующая авиабомба в направлении Оріхова"
         },
         {
           id: 3, target_type: "Шахед", location_name: "Токмак",
           lat: 47.2514, lon: 35.7061, destLat: 47.8388, destLon: 35.1396,
           mode: "zigzag", curve: 0.35, waves: 2.5, alt: 1150, speed: 185, cycleSec: 21,
-          seen_count: 4, source_channel: "eyes_everywhere_ua, gnilayachereha, operatyvnohlep",
-          description: "Курс на Запоріжжя, манёвр обхода"
+          seen_count: 4, description: "Курс на Запоріжжя, манёвр обхода"
         },
         {
           id: 4, target_type: "Реактивний БпЛА", location_name: "Василівка",
           lat: 47.4367, lon: 35.2800, destLat: 47.89, destLon: 35.06,
           mode: "curve", curve: 0.42, alt: 2500, speed: 520, cycleSec: 14,
-          seen_count: 1, source_channel: "ДЕМО",
-          description: "Скоростная цель с западным охватом"
+          seen_count: 1, description: "Скоростная цель с западным охватом"
         },
         {
           id: 5, target_type: "Балістика", location_name: "Бердянський напрям",
           lat: 46.7597, lon: 36.7986, destLat: 47.78, destLon: 35.22,
           mode: "ballistic", alt: 28000, speed: 5200, cycleSec: 8.5,
-          seen_count: 2, source_channel: "ДЕМО",
-          description: "Высотная баллистическая дуга (демо)"
+          seen_count: 2, description: "Высотная баллистическая дуга (демо)"
         },
         {
           id: 6, target_type: "Ракета", location_name: "Гуляйполе",
           lat: 47.6610, lon: 36.2650, destLat: 47.85, destLon: 35.18,
           mode: "curve", curve: -0.34, alt: 290, speed: 860, cycleSec: 12.5,
-          seen_count: 1, source_channel: "ДЕМО",
-          description: "Низковысотная дуга, малый профиль"
+          seen_count: 1, description: "Низковысотная дуга, малый профиль"
         },
         {
           id: 7, target_type: "Розвідувальний БпЛА", location_name: "Запоріжжя (передмістя)",
           lat: 47.765, lon: 35.207,
           mode: "orbit", orbitRadiusKm: 7.5, alt: 3400, speed: 115, cycleSec: 19,
-          seen_count: 2, source_channel: "ДЕМО",
-          description: "Барражирование на высоте 3.4 км"
+          seen_count: 2, description: "Барражирование на высоте 3.4 км"
         },
         {
           id: 8, target_type: "РСЗВ", location_name: "Кам'янське",
           lat: 47.54, lon: 35.36, destLat: 47.75, destLon: 35.30,
           mode: "ballistic", alt: 5100, speed: 1650, cycleSec: 6.5,
-          seen_count: 1, source_channel: "ДЕМО",
-          description: "Реактивный залп по короткой дуге"
+          seen_count: 1, description: "Реактивный залп по короткой дуге"
         },
         {
           id: 9, target_type: "Ланцет", location_name: "Степногірськ",
           lat: 47.586, lon: 35.362,
           mode: "orbit", orbitRadiusKm: 4.5, alt: 650, speed: 130, cycleSec: 15,
-          seen_count: 1, source_channel: "ДЕМО",
-          description: "Кружение в районе передовой"
+          seen_count: 1, description: "Кружение в районе передовой"
         }
       ].map(item => buildTargetObject(item, true)).filter(Boolean);
     }
@@ -2510,7 +2537,6 @@
       const active = getActiveTargets();
       const aliveIds = new Set();
       const tNowSec = nowMs / 1000;
-      const pitch = map.getPitch();
 
       const zp = map.project([ZP_CENTER.lon, ZP_CENTER.lat]);
       const zpPulse = (Math.sin(tNowSec * 2.4) + 1) / 2;
@@ -2555,15 +2581,15 @@
         }
 
         const cur = evaluateRoute(tObj, t);
-        const curP = project3D(cur.lon, cur.lat, cur.alt);
+        const curP = project2D(cur.lon, cur.lat);
 
         const dtLook = 0.015;
         const lookT = tObj.mode === "orbit" ? (t + dtLook) % 1 : Math.min(1, t + dtLook);
         const backT = tObj.mode === "orbit" ? (t - dtLook + 1) % 1 : Math.max(0, t - dtLook);
         const nextPt = evaluateRoute(tObj, lookT);
         const prevPt = evaluateRoute(tObj, backT);
-        const nextP = project3D(nextPt.lon, nextPt.lat, nextPt.alt);
-        const prevP = project3D(prevPt.lon, prevPt.lat, prevPt.alt);
+        const nextP = project2D(nextPt.lon, nextPt.lat);
+        const prevP = project2D(prevPt.lon, prevPt.lat);
         const rawAngle = (Math.atan2(nextP.x - prevP.x, -(nextP.y - prevP.y)) * 180) / Math.PI;
         let smAngle = state.smoothAngles.get(tObj.uid);
         if (smAngle == null) smAngle = rawAngle;
@@ -2578,7 +2604,7 @@
           ctx.beginPath();
           for (let i = 0; i <= steps; i++) {
             const pt = evaluateRoute(tObj, i / steps);
-            const pp = project3D(pt.lon, pt.lat, pt.alt);
+            const pp = project2D(pt.lon, pt.lat);
             if (i === 0) ctx.moveTo(pp.x, pp.y);
             else ctx.lineTo(pp.x, pp.y);
           }
@@ -2587,20 +2613,6 @@
           ctx.setLineDash(tObj.mode === "ballistic" ? [6, 4] : []);
           ctx.stroke();
           ctx.setLineDash([]);
-
-          if (curP.lift > 2 && pitch > 12) {
-            ctx.beginPath();
-            ctx.moveTo(curP.gx, curP.gy);
-            ctx.lineTo(curP.x, curP.y);
-            ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
-            ctx.lineWidth = 1;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(curP.gx, curP.gy, 2.5, 0, Math.PI * 2);
-            ctx.fillStyle = tObj.color;
-            ctx.fill();
-          }
         }
 
         let el = targetDomMap.get(tObj.uid);
@@ -2668,11 +2680,8 @@
       if (followPos) {
         map.jumpTo({ center: [followPos.lon, followPos.lat] });
       }
-      if (state.orbiting) {
-        map.setBearing((map.getBearing() + 0.14) % 360);
-      }
 
-      updateCompassAndHud();
+      document.getElementById("camStats").textContent = `2D · Z ${map.getZoom().toFixed(1)}`;
     }
 
     let lastFrameMs = performance.now();
@@ -2751,11 +2760,7 @@
         state.firstLoadDone = true;
         state.liveTargets = built;
 
-        if (built.length === 0 && !state.userDisabledDemo && !state.demoEnabled) {
-          setApiStatus("ok", "API онлайн · целей нет");
-        } else {
-          setApiStatus("ok", `API онлайн · ${built.length} цел.`);
-        }
+        setApiStatus("ok", built.length === 0 ? "API онлайн · целей нет" : `API онлайн · ${built.length} цел.`);
         renderTargetList();
       } catch (err) {
         console.error("Ошибка загрузки /targets:", err);
@@ -2776,7 +2781,7 @@
 
       const listEl = document.getElementById("targetList");
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty-msg">Активных целей нет.<br>Нажми <b>«Демо 3D»</b> сверху, чтобы проверить карту.</div>`;
+        listEl.innerHTML = `<div class="empty-msg">Активных целей нет.<br>Нажми <b>«Демо»</b> сверху, чтобы проверить карту.</div>`;
         return;
       }
 
@@ -2841,16 +2846,14 @@
       document.getElementById("telMetaLine").textContent = `${tObj.locationName} · ${formatTime(tObj.time)}`;
       document.getElementById("telMode").textContent = modeLabel(tObj.mode);
       document.getElementById("telDiag").textContent = `${tObj.routeLenKm} км`;
-      document.getElementById("telSeen").textContent = `${tObj.channels.length} кан. / ×${tObj.seenCount}`;
-      document.getElementById("telChannels").innerHTML = tObj.channels
-        .map(ch => `<span class="tel-ch-pill">${escapeHtml(ch)}</span>`).join("");
+      document.getElementById("telSeen").textContent = `×${tObj.seenCount}`;
       document.getElementById("telDesc").textContent = tObj.description || "—";
       document.getElementById("telDeleteBtn").style.display = tObj.isDemo ? "none" : "inline-flex";
       document.getElementById("telFollowBtn").classList.toggle("active", state.followId === uid);
       card.classList.add("open");
 
       if (flyTo) {
-        map.flyTo({ center: [tObj.startLon, tObj.startLat], zoom: Math.max(map.getZoom(), 9.6), duration: 700 });
+        map.flyTo({ center: [tObj.startLon, tObj.startLat], zoom: Math.max(map.getZoom(), 9.4), pitch: 0, bearing: 0, duration: 600 });
       }
       renderTargetList();
     }
@@ -2875,6 +2878,35 @@
       } catch (err) {
         console.error("Ошибка удаления:", err);
       }
+    }
+
+    /* ЧАТ */
+    function loadChat() {
+      try {
+        return JSON.parse(localStorage.getItem(CHAT_KEY) || "[]") || [];
+      } catch (_) {
+        return [];
+      }
+    }
+    function saveChat(items) {
+      try {
+        localStorage.setItem(CHAT_KEY, JSON.stringify(items.slice(-100)));
+      } catch (_) {}
+    }
+    function renderChat() {
+      const box = document.getElementById("chatMessages");
+      const items = loadChat();
+      if (items.length === 0) {
+        box.innerHTML = `<div class="empty-msg">Сообщений пока нет.<br>Заметки сохраняются в браузере.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(m => `
+        <div class="chat-msg${m.me ? " me" : ""}">
+          <div class="chat-msg-meta"><span>${escapeHtml(m.author || "Оператор")}</span><span>${escapeHtml(m.time || "")}</span></div>
+          <div>${escapeHtml(m.text)}</div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
     }
 
     function initTypePicker() {
@@ -2918,15 +2950,8 @@
       updateTrigger(state.selectedType);
     }
 
-    function updateCompassAndHud() {
-      const brg = map.getBearing();
-      const pitch = map.getPitch();
-      const z = map.getZoom();
-      document.getElementById("compassNeedle").style.transform = `rotate(${-brg}deg)`;
-      document.getElementById("camStats").textContent = `PITCH ${Math.round(pitch)}° · BRG ${Math.round(brg)}° · Z ${z.toFixed(1)}`;
-    }
-
     function setBaseLayer(layerKey) {
+      state.baseLayer = layerKey;
       const vis = {
         dark: ["lyr-dark-base", "lyr-dark-ref"],
         streets: ["lyr-streets"],
@@ -2939,6 +2964,22 @@
       document.querySelectorAll("[data-layer]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.layer === layerKey);
       });
+      saveSettings();
+    }
+
+    function applySavedUiState() {
+      document.getElementById("demoBtn").classList.toggle("active", state.demoEnabled);
+      document.getElementById("snowBtn").classList.toggle("active", state.snowEnabled);
+      document.getElementById("soundBtn").textContent = state.soundEnabled ? "🔊" : "🔇";
+      document.getElementById("soundBtn").classList.toggle("active", state.soundEnabled);
+      document.getElementById("toggleRingsBtn").classList.toggle("active", state.showRings);
+      document.getElementById("toggleLocsBtn").classList.toggle("active", state.showLocs);
+      document.getElementById("toggleTrailsBtn").classList.toggle("active", state.showTrails);
+
+      const rVis = state.showRings ? "visible" : "none";
+      if (map.getLayer("rings-glow")) map.setLayoutProperty("rings-glow", "visibility", rVis);
+      if (map.getLayer("rings-core")) map.setLayoutProperty("rings-core", "visibility", rVis);
+      if (map.getLayer("locs-dots")) map.setLayoutProperty("locs-dots", "visibility", state.showLocs ? "visible" : "none");
     }
 
     function bindEvents() {
@@ -2961,17 +3002,20 @@
         state.demoEnabled = !state.demoEnabled;
         state.userDisabledDemo = !state.demoEnabled;
         e.currentTarget.classList.toggle("active", state.demoEnabled);
+        saveSettings();
         renderTargetList();
       });
       document.getElementById("snowBtn").addEventListener("click", (e) => {
         state.snowEnabled = !state.snowEnabled;
         e.currentTarget.classList.toggle("active", state.snowEnabled);
+        saveSettings();
       });
       document.getElementById("soundBtn").addEventListener("click", (e) => {
         state.soundEnabled = !state.soundEnabled;
         e.currentTarget.textContent = state.soundEnabled ? "🔊" : "🔇";
         e.currentTarget.classList.toggle("active", state.soundEnabled);
         if (state.soundEnabled) playPing();
+        saveSettings();
       });
       document.getElementById("toggleSideBtn").addEventListener("click", () => {
         document.getElementById("sidePanel").classList.toggle("collapsed");
@@ -3009,42 +3053,30 @@
         const vis = state.showRings ? "visible" : "none";
         if (map.getLayer("rings-glow")) map.setLayoutProperty("rings-glow", "visibility", vis);
         if (map.getLayer("rings-core")) map.setLayoutProperty("rings-core", "visibility", vis);
+        saveSettings();
       });
       document.getElementById("toggleLocsBtn").addEventListener("click", (e) => {
         state.showLocs = !state.showLocs;
         e.currentTarget.classList.toggle("active", state.showLocs);
         if (map.getLayer("locs-dots")) map.setLayoutProperty("locs-dots", "visibility", state.showLocs ? "visible" : "none");
+        saveSettings();
       });
       document.getElementById("toggleTrailsBtn").addEventListener("click", (e) => {
         state.showTrails = !state.showTrails;
         e.currentTarget.classList.toggle("active", state.showTrails);
+        saveSettings();
       });
 
-      document.getElementById("compassBtn").addEventListener("click", () => map.easeTo({ bearing: 0, duration: 400 }));
-      document.getElementById("view2dBtn").addEventListener("click", () => {
-        map.easeTo({ pitch: 0, duration: 500 });
-        document.getElementById("view2dBtn").classList.add("active");
-        document.getElementById("view3dBtn").classList.remove("active");
-      });
-      document.getElementById("view3dBtn").addEventListener("click", () => {
-        map.easeTo({ pitch: 56, duration: 500 });
-        document.getElementById("view3dBtn").classList.add("active");
-        document.getElementById("view2dBtn").classList.remove("active");
-      });
       document.getElementById("overviewBtn").addEventListener("click", () => {
         state.followId = null;
-        map.flyTo({ center: [35.38, 47.48], zoom: 8.2, pitch: 52, bearing: -14, duration: 700 });
+        map.flyTo({ center: [35.38, 47.48], zoom: 8.2, pitch: 0, bearing: 0, duration: 600 });
       });
       document.getElementById("fitAllBtn").addEventListener("click", () => {
         const list = getActiveTargets();
         if (list.length === 0) return;
         const b = new maplibregl.LngLatBounds();
         list.forEach(t => b.extend([t.startLon, t.startLat]));
-        map.fitBounds(b, { padding: 90, maxZoom: 10.5, duration: 700 });
-      });
-      document.getElementById("orbitBtn").addEventListener("click", (e) => {
-        state.orbiting = !state.orbiting;
-        e.currentTarget.classList.toggle("active", state.orbiting);
+        map.fitBounds(b, { padding: 90, maxZoom: 10.5, duration: 600 });
       });
       document.getElementById("zoomInBtn").addEventListener("click", () => map.zoomIn());
       document.getElementById("zoomOutBtn").addEventListener("click", () => map.zoomOut());
@@ -3087,6 +3119,27 @@
           state.pickMode = null;
           document.getElementById("map").classList.remove("pick-mode");
         }
+      });
+
+      document.getElementById("chatForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("chatInput");
+        const text = inp.value.trim();
+        if (!text) return;
+        const items = loadChat();
+        items.push({
+          author: "Вы",
+          text,
+          me: true,
+          time: new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" })
+        });
+        saveChat(items);
+        inp.value = "";
+        renderChat();
+      });
+      document.getElementById("chatClearBtn").addEventListener("click", () => {
+        saveChat([]);
+        renderChat();
       });
 
       document.getElementById("tab-add").addEventListener("submit", async (e) => {
@@ -3155,10 +3208,12 @@
 
     initTypePicker();
     bindEvents();
-    setBaseLayer("dark");
+    renderChat();
 
     map.on("load", () => {
       state.mapLoaded = true;
+      setBaseLayer(state.baseLayer);
+      applySavedUiState();
       fetchLocations();
       fetchTargets(false);
       requestAnimationFrame(loop);
