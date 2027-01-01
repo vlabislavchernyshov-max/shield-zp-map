@@ -60,13 +60,20 @@ ZP_CITY = {
     "priority": 100,
 }
 
-# Базовые точки спавна
 MELITOPOL_BASE = {
     "location_id": None,
     "name": "Мелітополь (аеродром)",
     "lat": 46.8489,
     "lon": 35.3653,
     "priority": 90,
+}
+
+BERDYANSK_BASE = {
+    "location_id": None,
+    "name": "Бердянськ",
+    "lat": 46.7556,
+    "lon": 36.7889,
+    "priority": 88,
 }
 
 DONETSK_BORDER_POLOGY = {
@@ -359,7 +366,6 @@ HISTORY_WARMUP_SEC = int(os.getenv("HISTORY_WARMUP_SEC", "600"))
 HISTORY_WARMUP_LIMIT = 80
 TG_MSG_CACHE_MAX = 2000
 
-# ДЕФОЛТ ДЛЯ ВСЕХ ПОСТОВ С ЛОКАЦИЕЙ БЕЗ ЯВНОГО ТИПА — РЕАКТИВНЫЙ БПЛА (НИКАКИХ SKIP [NO_TYPE_LOC])
 DEFAULT_COUNT_TYPE = os.getenv("DEFAULT_COUNT_TYPE", "Реактивний БпЛА").strip()
 DEFAULT_TRACK_TYPE = os.getenv("DEFAULT_TRACK_TYPE", "Реактивний БпЛА").strip()
 
@@ -400,10 +406,9 @@ TYPE_RULES = [
     ("Су-35", _NL + r"(?:су|su)[\s\-–—]?35(?:с|м|s|m)?" + _NR),
     ("Су-34", _NL + r"(?:(?:су|su)[\s\-–—]?34(?:м|уб|н|m)?|сушк\w*|сучк\w*|сучок\w*)" + _NR),
     ("Су-30", _NL + r"(?:су|su)[\s\-–—]?30(?:см|м2|мк|м|sm)?" + _NR),
-    # УПРОЩЁННЫЙ И ЖЕЛЕЗОБЕТОННЫЙ ПАТТЕРН ДЛЯ РЕАКТИВНЫХ БПЛА
     (
         "Реактивний БпЛА",
-        r"(?:реактив\w*|рекат\w*|shahed[\s\-–—]?238|шахед[\s\-–—]?238|герань[\s\-–—]?[34]|jet[\s\-–—]?uav|jet[\s\-–—]?shahed|турбо[\s\-]?бпла|джет[\s\-]?бпла)",
+        r"(?:реактивн?\w*|рекат\w*|shahed[\s\-–—]?238|шахед[\s\-–—]?238|герань[\s\-–—]?[34]|jet[\s\-–—]?uav|jet[\s\-–—]?shahed|турбо[\s\-]?бпла|джет[\s\-]?бпла|джет)",
     ),
     (
         "FPV-дрон",
@@ -411,18 +416,18 @@ TYPE_RULES = [
     ),
     ("Ланцет", _NL + r"(?:ланцет\w*|lancet\w*|італмас\w*|италмас\w*)" + _NR),
     ("БпЛА Молнія", _NL + r"(?:молн(?:і[яїюєю]|и[яию]|ией|\w*)(?:[\s\-–—]?[12])?|molniya|блискавк\w*)" + _NR),
-    ("Бандероль", _NL + r"(?:бандерол\w*|banderol\w*|s[\s\-]?8000|с[\s\-]?8000)" + _NR),
+    ("Бандероль", _NL + r"(?:бандерол\w*|бандерлог\w*|banderol\w*|s[\s\-]?8000|с[\s\-]?8000)" + _NR),
     (
         "Розвідувальний БпЛА",
-        _NL + r"(?:розвід(?:увальн\w*|ник\w*|дрон\w*|бпла|к[аи]|\w*)|розв\.?(?:\s*бпла)?|развед(?:ывательн\w*|чик\w*|дрон\w*|бпла|к[аи]|\w*)|орлан\w*|orlan\w*|zala|зала|supercam\w*|суперкам\w*|мерл[іи]н\w*|елерон\w*|элерон\w*|форпост\w*|гранат\w*|тахіон\w*|тахион\w*|крил[оа]|крыл[оа]|крильц\w*)" + _NR,
+        _NL + r"(?:звичайний\s+розвідник|розвід(?:увальн\w*|ник\w*|дрон\w*|бпла|к[аи]|\w*)|розв\.?(?:\s*бпла)?|развед(?:ывательн\w*|чик\w*|дрон\w*|бпла|к[аи]|\w*)|орлан\w*|orlan\w*|zala|зала|supercam\w*|суперкам\w*|мерл[іи]н\w*|елерон\w*|элерон\w*|форпост\w*|гранат\w*|тахіон\w*|тахион\w*|крил[оа]|крыл[оа]|крильц\w*)" + _NR,
     ),
     (
         "Шахед",
-        _NL + r"(?:шахед\w*|шахид\w*|шахєд\w*|шахід\w*|шхд|шх|shahed\w*|геран[ьіиюїє]\w*|гєран\w*|geran\w*|мопед\w*|газонокосилк\w*|косарк\w*|балалайк\w*|гербер\w*|gerber\w*|пароді[яї]\w*|пароди\w*|жужжалк\w*|табуретк\w*|імітатор\w*|имитатор\w*|бпла\s+типу\s+шахед|ударн\w*\s+бпла|ударн\w*\s+дрон\w*)" + _NR,
+        _NL + r"(?:звичайний\s+шах|шлюхед\w*|шахед\w*|шахид\w*|шахєд\w*|шахід\w*|шах|шхд|шх|shahed\w*|геран[ьіиюїє]\w*|гєран\w*|geran\w*|мопед\w*|газонокосилк\w*|косарк\w*|балалайк\w*|гербер\w*|gerber\w*|пароді[яї]\w*|пароди\w*|жужжалк\w*|табуретк\w*|імітатор\w*|имитатор\w*|бпла\s+типу\s+шахед|бпла\s+шахед|ударн\w*\s+бпла|ударн\w*\s+дрон\w*)" + _NR,
     ),
     (
         "Балістика",
-        _NL + r"(?:баліст\w*|баллист\w*|іскандер\w*(?![\s\-–—]?к\b)|искандер\w*(?![\s\-–—]?к\b)|kn[\s\-–—]?23|кн[\s\-–—]?23|"
+        _NL + r"(?:баліст\w*|баллист\w*|іскандер\w*(?![\s\-–—]?к)|искандер\w*(?![\s\-–—]?к)|kn[\s\-–—]?23|кн[\s\-–—]?23|"
         r"кинджал\w*|кинжал\w*|орешник\w*|орєшнік\w*|отрк|ц[іи]ркон\w*|он[іи]кс\w*|с[\s\-–—]?300|с[\s\-–—]?400|s[\s\-–—]?300|s[\s\-–—]?400|"
         r"(?:швидкісн\w*|скоростн\w*|шв\.?\s*ц[іи]л\w*)(?!\s+(?:бпла|дрон\w*|шахед\w*|мопед\w*|геран\w*)))" + _NR,
     ),
@@ -453,8 +458,8 @@ TYPE_RULES = [
         r"м[іи]г[\s\-–—]?(?:29|31)[км]?|mig[\s\-–—]?(?:29|31)[km]?|ту[\s\-–—]?(?:22(?:м3)?|95(?:мс)?|160)|tu[\s\-–—]?(?:22(?:m3)?|95(?:ms)?|160)|"
         r"су[\s\-–—]?(?:24|25|27)\w*|su[\s\-–—]?(?:24|25|27)\w*|гелікоптер\w*|вертолет\w*|вертоліт\w*|ка[\s\-–—]?52|мі[\s\-–—]?28|мі[\s\-–—]?8|"
         r"тактичн\w*\s+авіац\w*|тактическ\w*\s+авиац\w*|активність\s+т\.а\.?|т\.а\.|зліт|виліт|вылет)" + _NR
-        + r"|\bта\b(?=\s+(?:пуск\w*|актив\w*|зліт|виліт|курс\w*))"
-        + r"|активн\w*\s+та\b)",
+        + r"|та(?=\s+(?:пуск\w*|актив\w*|зліт|виліт|курс\w*))"
+        + r"|активн\w*\s+та)",
     ),
     (
         "Невідомий БпЛА",
@@ -470,7 +475,7 @@ PROMO_LINE_RE = re.compile(
     r"прислать\s+новость|запропонувати\s+новину|реквізит\w*|банка\s*:|"
     r"чуєте\s*/\s*бачите|пишіть\s+[ву]\s+бот|надсилайте\s+в\s+наш\s+бот|"
     r"оченята|дякуємо\s+кожному|пишаємося\s+тим|надихаєте\s+нас|отримали\s+від\s+вас|"
-    r"\bдонат\w*|\bзбір\b|\bсбор\b|\bреклам\w*|t\.me/|https?://)",
+    r"донат\w*|збір|сбор|реклам\w*|t\.me/|https?://)",
     re.IGNORECASE,
 )
 PROMO_TAIL_RE = re.compile(
@@ -480,16 +485,16 @@ PROMO_TAIL_RE = re.compile(
 MENTION_RE = re.compile(r"@[A-Za-z0-9_]{3,}")
 
 LIVE_FLIGHT_RE = re.compile(
-    r"(?:летит\w*|летять|пряму[єють]+|руха[єють]+\w*|курс(?:ом)?\s+(?:на|до)|пуск\w*|наближа[єють]+|\b(?:йде|іде|йдуть|ідуть|идет|идут)\b)",
+    r"(?:летит\w*|летять|пряму[єють]+|руха[єють]+\w*|курс(?:ом)?\s+(?:на|до)|пуск\w*|наближа[єють]+|(?:йде|іде|йдуть|ідуть|идет|идут))",
     re.IGNORECASE,
 )
 EXPLICIT_MOVE_RE = re.compile(
-    r"(?:\b(?:йде|іде|йдуть|ідуть|идет|идут|летит\w*|летять|пряму\w*|руха\w*|движет\w*|"
+    r"(?:(?:йде|іде|йдуть|ідуть|идет|идут|летит\w*|летять|пряму\w*|руха\w*|движет\w*|"
     r"трима[єють]+\s+курс|поверну\w*|розверну\w*|розверта\w*|відверну\w*|відверта\w*|заверта\w*|доверта\w*|доверну\w*|"
     r"виліз\w*|вылез\w*|проліта\w*|пролета\w*|"
     r"проходит\w*|проходить|переліт\w*|перелет\w*|підліта\w*|подлета\w*|заход\w*|виход\w*|"
-    r"фіксу[єк]т\w*|фиксирует\w*|кружля\w*|барражу\w*|баражу\w*|висит\w*|завис\w*|далі|дальше)\b|"
-    r"\b(?:у\s+бік|в\s+бік|вбік|в\s+сторону|у\s+сторону|курс(?:ом)?\s+(?:на|до)|в\s+напрямку|у\s+напрямку)\b|→|->|=>)",
+    r"фіксу[єк]т\w*|фиксирует\w*|кружля\w*|барражу\w*|баражу\w*|висит\w*|завис\w*|далі|дальше)|"
+    r"(?:у\s+бік|в\s+бік|вбік|в\s+сторону|у\s+сторону|курс(?:ом)?\s+(?:на|до)|в\s+напрямку|у\s+напрямку)|→|->|=>)",
     re.IGNORECASE,
 )
 NOISE_RE = re.compile(
@@ -501,28 +506,34 @@ NOISE_RE = re.compile(
 )
 SUMMARY_RE = re.compile(
     r"(?:област[іь]\s*/\s*міст|"
-    r"\b(?:загалом|всього)\b.*(?:за\s+(?:добу|ніч|тиждень|місяць)|збито|локаційно|підсумк|статистик))",
+    r"(?:загалом|всього).*(?:за\s+(?:добу|ніч|тиждень|місяць)|збито|локаційно|підсумк|статистик))",
     re.IGNORECASE,
 )
 
-FALLING_RE = re.compile(r"\b(?:пада[єють]+|падает|падают|знижуєт\w*|снижает\w*)\b", re.IGNORECASE)
-SPLIT_RE = re.compile(r"\b(?:розділ\w*|раздел\w*)\b", re.IGNORECASE)
+# === НОВЫЕ СПЕЦ-ПАТТЕРНЫ ПОД ТВОИ ПРАВИЛА ===
+AZOV_ONLY_RE = re.compile(r"(?:з|із|зі|над)\s+азовськ\w*\s+мор\w*", re.IGNORECASE)
+LAUNCH_MANEUVER_RE = re.compile(r"(?:пусков\w*\s+маневр\w*|на\s+пусков\w*|пуск(?:и|у)?\s+каб\w*)", re.IGNORECASE)
+SU35_COVER_RE = re.compile(r"(?:су[\s\-–—]?35\s+прикритт\w*|прикритт\w*\s+су[\s\-–—]?35)", re.IGNORECASE)
+NO_NEW_PLANES_RE = re.compile(r"(?:без\s+нових\s+літаків\s+на\s+пусков\w*|без\s+новых\s+самолетов\s+на\s+пусков\w*|відбій\s+пуск\w*|отбой\s+пуск\w*)", re.IGNORECASE)
+
+FALLING_RE = re.compile(r"(?:пада[єють]+|падает|падают|знижуєт\w*|снижает\w*)", re.IGNORECASE)
+SPLIT_RE = re.compile(r"(?:розділ\w*|раздел\w*)", re.IGNORECASE)
 COAST_RE = re.compile(r"(?:узбережж\w*|побереж\w*|понад\s+руслом|уздовж\s+русла|понад\s+дніпром|над\s+руслом)", re.IGNORECASE)
 
 CLEAR_RE = re.compile(
-    r"(?:відбій|отбой|локаційно\s+чисто|локационно\s+чисто|\bчисто\b(?!\s+неб)|"
+    r"(?:відбій|отбой|локаційно\s+чисто|локационно\s+чисто|чисто(?!\s+неб)|"
     r"без\s+(?:подальш\w*\s+)?фіксац\w*|"
     r"не\s+фіксу[єк]т\w*|не\s+фиксирует\w*|не\s+спостерігаєт\w*|"
-    r"\bзник\w*|\bпропа\w*\s+з\s+радар\w*|\bвпа(?:в|ло|ли)\b|\bупал\w*\b|"
-    r"\bзбит[оаі]?\b|\bзбили\b|\bсбит[оаы]?\b|\bсбили\b|"
-    r"\bмінус\b|\bминус\b|\bліквідован\w*|\bликвидирован\w*|"
+    r"зник\w*|пропа\w*\s+з\s+радар\w*|впа(?:в|ло|ли)|упал\w*|"
+    r"збит[оаі]?|збили|сбит[оаы]?|сбили|"
+    r"мінус|минус|ліквідован\w*|ликвидирован\w*|"
     r"припинив\s+існування|прекратил\s+существование|"
     r"подавлен\w*|приглушен\w*)",
     re.IGNORECASE,
 )
 
 OFFICIAL_CLEAR_RE = re.compile(r"(?:відбій|отбой)", re.IGNORECASE)
-STANDALONE_CLEAR_RE = re.compile(r"(?:локаційно\s+чисто|локационно\s+чисто|\bчисто\b(?!\s+неб))", re.IGNORECASE)
+STANDALONE_CLEAR_RE = re.compile(r"(?:локаційно\s+чисто|локационно\s+чисто|чисто(?!\s+неб))", re.IGNORECASE)
 CITY_ONLY_KEEP_OBLAST_RE = re.compile(
     r"(?:для|по|у|в)\s+(?:запорізьк\w*\s+)?област\w*\s+(?:зберігаєт\w*|триває|залишаєт\w*|небезпека|загроза)|"
     r"област\w*\s+(?:ще|поки|досі)\s+(?:в\s+)?(?:небезпец|загроз|тривоз)|"
@@ -530,45 +541,45 @@ CITY_ONLY_KEEP_OBLAST_RE = re.compile(
     re.IGNORECASE,
 )
 CITY_WORD_RE = re.compile(
-    r"\b(?:для\s+міста|по\s+місту|у\s+місті|в\s+місті|для\s+города|по\s+городу|"
-    r"для\s+зп|по\s+зп|в\s+зп|у\s+зп|місто|запоріжж[яюі]|запорожь[ея])\b",
+    r"(?:для\s+міста|по\s+місту|у\s+місті|в\s+місті|для\s+города|по\s+городу|"
+    r"для\s+зп|по\s+зп|в\s+зп|у\s+зп|місто|запоріжж[яюі]|запорожь[ея])",
     re.IGNORECASE,
 )
 OBLAST_WORD_RE = re.compile(
-    r"\b(?:по\s+всій\s+області|по\s+області|для\s+області|по\s+области|для\s+области|"
+    r"(?:по\s+всій\s+області|по\s+області|для\s+області|по\s+области|для\s+области|"
     r"запорізької\s+області|запорожской\s+области|відбій\s+повітряної\s+тривоги|"
-    r"відбій\s+тривоги|отбой\s+тревоги)\b",
+    r"відбій\s+тривоги|отбой\s+тревоги)",
     re.IGNORECASE,
 )
 ACTIVE_THREAT_HINT_RE = re.compile(
-    r"(?:\bще\s+(?:\d+|один|одна|кілька|несколько)\b|\bінш[іих]\b|\bдругие\b|\bдругих\b|"
-    r"\bлетить\b|\bлетять\b|\bлетит\b|\bлетят\b|\bпрямує\b|\bпрямують\b|"
-    r"\bйде\b|\bіде\b|\bйдуть\b|\bідуть\b|\bидет\b|\bидут\b|"
-    r"\bрухаєт\w*\b|\bдвижет\w*\b|\bкурсом\s+(?:на|до)\b|\bзалишаєт\w*\s+в\s+повітр)",
+    r"(?:ще\s+(?:\d+|один|одна|кілька|несколько)|інш[іих]|другие|других|"
+    r"летить|летять|летит|летят|прямує|прямують|"
+    r"йде|іде|йдуть|ідуть|идет|идут|"
+    r"рухаєт\w*|движет\w*|курсом\s+(?:на|до)|залишаєт\w*\s+в\s+повітр)",
     re.IGNORECASE,
 )
 
 ORBIT_RE = re.compile(
-    r"\b(?:кружля\w*|крутит\w*|круги|барражу\w*|баражу\w*|висит\w*|завис\w*|маневр\w*|розвідує)\b",
+    r"(?:кружля\w*|крутит\w*|круги|барражу\w*|баражу\w*|висит\w*|завис\w*|маневр\w*|розвідує|прикритт\w*)",
     re.IGNORECASE,
 )
 RETURN_RE = re.compile(
-    r"(?:\b(?:відворот\w*|відвер\w*|поверта\w*|назад)\b|на\s+аеродром|до\s+моря|на\s+мелітополь|на\s+бердянськ)",
+    r"(?:(?:відворот\w*|відвер\w*|поверта\w*|назад)|на\s+аеродром|до\s+моря|на\s+мелітополь|на\s+бердянськ)",
     re.IGNORECASE,
 )
 TRUE_RETURN_RE = re.compile(
-    r"(?:\b(?:відворот\w*|назад)\b|на\s+аеродром|до\s+моря)",
+    r"(?:(?:відворот\w*|назад)|на\s+аеродром|до\s+моря)",
     re.IGNORECASE,
 )
 FORCE_NEW_RE = re.compile(
-    r"(?:\b(?:новий|нова|нове|нові|другий|третій|четвертий|один\s+каб|один\s+реактив)\b|\bще\s+|\+[123]\b)",
+    r"(?:(?:новий|нова|нове|нові|другий|третій|четвертий|один\s+каб|один\s+реактив)|ще\s+|\+[123])",
     re.IGNORECASE,
 )
-SAME_LOC_REPLY_RE = re.compile(r"\b(?:туди\s+ж|туда\s+же)\b", re.IGNORECASE)
-EXIT_CITY_RE = re.compile(r"\b(?:з|із|покидає)\s+міст[ао]\b", re.IGNORECASE)
+SAME_LOC_REPLY_RE = re.compile(r"(?:туди\s+ж|туда\s+же)", re.IGNORECASE)
+EXIT_CITY_RE = re.compile(r"(?:з|із|покидає)\s+міст[ао]", re.IGNORECASE)
 
 CONTINUATION_HINT_RE = re.compile(
-    r"(?:\b(?:курсом|курс|трима\w*|заверта\w*|доверта\w*|доверну\w*|поверта\w*|поверну\w*|"
+    r"(?:(?:курсом|курс|трима\w*|заверта\w*|доверта\w*|доверну\w*|поверта\w*|поверну\w*|"
     r"розверта\w*|розверну\w*|розворот\w*|відворот\w*|відвер\w*|отвер\w*|"
     r"знову|снова|повз|мимо|повтор\w*|пуск\w*|виліз\w*|вылез\w*|"
     r"далі|дальше|далее|переліт\w*|перелет\w*|підліт\w*|подлет\w*|"
@@ -578,21 +589,21 @@ CONTINUATION_HINT_RE = re.compile(
     r"пада[єють]+|падает|падают|розділ\w*|раздел\w*|"
     r"фіксу[єк]т\w*|фиксирует\w*|акустик\w*|акустичн\w*|аеродром\w*|назад|"
     r"напрям\w*|направлен\w*|в\s+бік|у\s+бік|вбік|в\s+сторону|у\s+сторону|"
-    r"вектор|над|біля|возле|поряд|поруч)\b|"
+    r"вектор|над|біля|возле|поряд|поруч)|"
     r"^(?:на|до|в|у|к)\s+|"
     r"^\s*\d{1,2}(?!\s*[-:])\s+[a-zа-яіїєґ]|→|->|=>)",
     re.IGNORECASE,
 )
 
 STRONG_DIR_SPLIT_RE = re.compile(
-    r"(?:\b(?:курс(?:ом)?\s+(?:на|до)|курсом(?=\s+(?:т\.?о\.?\s+|тот\s+|с\.?\s+|смт\.?\s+|м\.?\s+)?[а-яіїєґa-z'’-]{3,})|в\s+напрямку|у\s+напрямку|напрямок|"
+    r"(?:(?:курс(?:ом)?\s+(?:на|до)|курсом(?=\s+(?:т\.?о\.?\s+|тот\s+|с\.?\s+|смт\.?\s+|м\.?\s+)?[а-яіїєґa-z'’-]{3,})|в\s+напрямку|у\s+напрямку|напрямок|"
     r"в\s+сторону|у\s+сторону|в\s+бік|у\s+бік|вбік|пряму[єють]+\s+(?:на|до)|"
     r"летит\w*\s+(?:на|до|к|в)|летять\s+(?:на|до)|руха[єють]+\w*\s+(?:на|до)|"
-    r"движет\w*\s+(?:на|к|в)|(?:йде|іде|йдуть|ідуть|идет|идут)\s+(?:на|до|к|в)|вектор\s+на)\b|"
+    r"движет\w*\s+(?:на|к|в)|(?:йде|іде|йдуть|ідуть|идет|идут)\s+(?:на|до|к|в)|вектор\s+на)|"
     r"→|->|=>|\s+[—–-]\s+)",
     re.IGNORECASE,
 )
-WEAK_DIR_SPLIT_RE = re.compile(r"\b(?:на|до)\b", re.IGNORECASE)
+WEAK_DIR_SPLIT_RE = re.compile(r"(?:на|до)", re.IGNORECASE)
 REVERSE_ORIGIN_RE = re.compile(
     r"(?<![а-яіїєґa-z])(?:(?:з|із|зі|від|от)(?:\s*[-–—]?\s*(?:під|за))?|с\s*[-–—]?\s*(?:під|под))\s+"
     r"(?:(?:східн|західн|північн|південн)\w*\s+)?(?:околиц\w*\s+|окраїн\w*\s+|району\s+|район[ау]\s+|боку\s+|сторони\s+|стороны\s+)?",
@@ -616,12 +627,12 @@ ORIGIN_COMPASS = [
 ]
 
 COMPASS_WORDS = [
-    (r"(?:північно[\s-]?захід\w*|северо[\s-]?запад\w*|\bпн[\s-]?зх\b|\bс[\s-]?з\b)", 315),
-    (r"(?:північно[\s-]?схід\w*|северо[\s-]?восток\w*|\bпн[\s-]?сх\b|\bс[\s-]?в\b)", 45),
-    (r"(?:південно[\s-]?захід\w*|юго[\s-]?запад\w*|\bпд[\s-]?зх\b|\bю[\s-]?з\b)", 225),
-    (r"(?:південно[\s-]?схід\w*|юго[\s-]?восток\w*|\bпд[\s-]?сх\b|\bю[\s-]?в\b)", 135),
+    (r"(?:північно[\s-]?захід\w*|северо[\s-]?запад\w*|пн[\s-]?зх|с[\s-]?з)", 315),
+    (r"(?:північно[\s-]?схід\w*|северо[\s-]?восток\w*|пн[\s-]?сх|с[\s-]?в)", 45),
+    (r"(?:південно[\s-]?захід\w*|юго[\s-]?запад\w*|пд[\s-]?зх|ю[\s-]?з)", 225),
+    (r"(?:південно[\s-]?схід\w*|юго[\s-]?восток\w*|пд[\s-]?сх|ю[\s-]?в)", 135),
     (r"(?:північ\w*|север\w*)", 0),
-    (r"(?:південь|південн\w*|\bюг\b|южн\w*)", 180),
+    (r"(?:південь|південн\w*|юг|южн\w*)", 180),
     (r"(?:схід\w*|восток\w*|восточн\w*)", 90),
     (r"(?:захід\w*|запад\w*|западн\w*)", 270),
 ]
@@ -643,7 +654,7 @@ ENDINGS = (
 
 _ALT_PAIR_RE = re.compile(r"висот[аиу]?\s*(\d{3,5})\s*(?:та|і|-|–)\s*(\d{3,5})\s*(?:метрів|метра|м)?", re.IGNORECASE)
 _ALT_SINGLE_RE = re.compile(r"висот[аиу]?\s*(\d{3,5})\s*(?:метрів|метра|м)?", re.IGNORECASE)
-_ALT_METERS_RE = re.compile(r"\b(\d{3,5})\s*(?:метрів|метра|м)\b", re.IGNORECASE)
+_ALT_METERS_RE = re.compile(r"(\d{3,5})\s*(?:метрів|метра|м)", re.IGNORECASE)
 
 _NO_SPLIT_BEFORE_NUM_WORDS = {
     "су", "su", "міг", "миг", "mig", "с", "х", "x",
@@ -801,7 +812,8 @@ def clean_message_text(text: str) -> str:
                 kept_lines.append(stripped)
             continue
         kept_lines.append(line)
-    return "\n".join(kept_lines).strip()
+    return "
+".join(kept_lines).strip()
 
 
 def log_skipped(channel: str, reason: str, detail: str, text: str) -> None:
@@ -813,7 +825,8 @@ def log_skipped(channel: str, reason: str, detail: str, text: str) -> None:
         print(line, flush=True)
     try:
         with open(LOG_SKIPPED_FILE, "a", encoding="utf-8") as fh:
-            fh.write(line + "\n")
+            fh.write(line + "
+")
     except OSError:
         pass
 
@@ -857,27 +870,39 @@ def split_blocks(text: str) -> list[str]:
         prev_word = m.group(1).lower()
         if prev_word in _NO_SPLIT_BEFORE_NUM_WORDS:
             return m.group(0)
-        return f"{m.group(1)}\n{m.group(2)} "
+        return f"{m.group(1)}
+{m.group(2)} "
 
+    # Разбиение множественных целей вида "1 Василівка, 1 Григорівка" и через пробел
     expanded = re.sub(
-        r"([а-яіїєґa-z]+)\s+(\d{1,2})(?!\s*[-:])\s+(?=(?!метр|м\b|км|год|хв|с\b|сек|шт\b)[а-яіїєґa-z])",
-        _maybe_split_num,
+        r"[,;]\s*(?=\d{1,2}\s+[а-яіїєґa-z])",
+        "
+",
         (text or "").strip(),
         flags=re.IGNORECASE,
     )
     expanded = re.sub(
-        r",\s*(?=(?:ще\s+|\d{1,2}\s*(?:х|x|×|\*)?\s*(?:йде|іде|йдуть|ідуть|летит\w*|летять|пряму\w*|курсом|на\b|реактив|шахед|бпла|каб|ракет|су[\s\-–—]?3)))",
-        "\n",
+        r"([а-яіїєґa-z]+)\s+(\d{1,2})(?!\s*[-:])\s+(?=(?!метр|м|км|год|хв|с|сек|шт)[а-яіїєґa-z])",
+        _maybe_split_num,
         expanded,
         flags=re.IGNORECASE,
     )
     expanded = re.sub(
-        r"[,;]\s*(?=(?:один|одна|одне|два|дві|три|реактив|шахед|бпла|каб|ракета|су[\s\-–—]?3[045]|су[\s\-–—]?57|fpv|фпв|ланцет|молн|орлан)\b)",
-        "\n",
+        r",\s*(?=(?:ще\s+|\d{1,2}\s*(?:х|x|×|\*)?\s*(?:йде|іде|йдуть|ідуть|летит\w*|летять|пряму\w*|курсом|на|реактив|шахед|бпла|каб|ракет|су[\s\-–—]?3)))",
+        "
+",
         expanded,
         flags=re.IGNORECASE,
     )
-    parts = [p.strip(" ,.-—•⚡⚠") for p in re.split(r"\n+|\s{2,}", expanded) if p.strip(" ,.-—•⚡⚠")]
+    expanded = re.sub(
+        r"[,;]\s*(?=(?:один|одна|одне|два|дві|три|реактив|шахед|бпла|каб|ракета|су[\s\-–—]?3[045]|су[\s\-–—]?57|fpv|фпв|ланцет|молн|орлан))",
+        "
+",
+        expanded,
+        flags=re.IGNORECASE,
+    )
+    parts = [p.strip(" ,.-—•⚡⚠") for p in re.split(r"
++|\s{2,}", expanded) if p.strip(" ,.-—•⚡⚠")]
     return parts if parts else ([text.strip()] if text.strip() else [])
 
 
@@ -1163,7 +1188,7 @@ def _split_origin_dest(
     locs = matcher.find_all(text)
     if not locs:
         return None, None, False
-    if len(locs) >= 2 and re.search(r"\bміж\b", text, re.IGNORECASE):
+    if len(locs) >= 2 and re.search(r"між", text, re.IGNORECASE):
         mid = {
             "location_id": None,
             "name": f"між {locs[0]['name']} та {locs[1]['name']}",
@@ -1206,7 +1231,7 @@ def _try_parse_clear(
     if not CLEAR_RE.search(text):
         return None, None
 
-    if re.search(r"(?:інш|друг|більш|больш)\w*\s+.{0,35}(?:не\s+фіксу|не\s+фиксир|немає|нет\b)", text, re.IGNORECASE):
+    if re.search(r"(?:інш|друг|більш|больш)\w*\s+.{0,35}(?:не\s+фіксу|не\s+фиксир|немає|нет)", text, re.IGNORECASE):
         return None, None
 
     is_official = bool(OFFICIAL_CLEAR_RE.search(text))
@@ -1266,14 +1291,22 @@ def _parse_single_upsert(
     is_true_return = bool(TRUE_RETURN_RE.search(text_no_alt))
     is_falling = bool(FALLING_RE.search(text_no_alt))
     is_split = bool(SPLIT_RE.search(text_no_alt))
-    force_new = bool(FORCE_NEW_RE.search(text_no_alt) or is_split)
+    force_new = bool(FORCE_NEW_RE.search(text_no_alt) or is_split or multi_item)
 
     origin, dest, loc_is_dest = _split_origin_dest(text_no_alt, matcher)
     if not origin and fallback_loc and (SAME_LOC_REPLY_RE.search(text_no_alt) or is_true_return or is_orbit or is_falling):
         origin = fallback_loc
         loc_is_dest = False
 
-    # ЖЕЛЕЗОБЕТОННАЯ ЗАЩИТА ОТ SKIP [NO_TYPE_LOC]: ЕСЛИ ЕСТЬ ЛОКАЦИЯ — ВСЕГДА СПАВНИМ РЕАКТИВНЫЙ БПЛА
+    # === ПРАВИЛО: Бандероль с Азовского моря без населённого пункта НЕ спавнить ===
+    if ttype == "Бандероль" and AZOV_ONLY_RE.search(text_no_alt) and not origin:
+        return None, ("SKIP_AZOV", "Бандероль без населённого пункта")
+
+    # === ПРАВИЛО: Су-35 прикрытия -> orbit вокруг Мелитополя ===
+    if ttype == "Су-35" and SU35_COVER_RE.search(text_no_alt) and not origin:
+        origin = MELITOPOL_BASE
+        is_orbit = True
+
     from_move_fallback = False
     if not ttype:
         if origin:
@@ -1343,6 +1376,109 @@ def parse_message_events(
 
     if SUMMARY_RE.search(cleaned):
         return [], [("NOISE", "сводка", cleaned)]
+
+    # === ПРАВИЛО: "без нових літаків на пускові" / отбой пусков -> Су-35 летит на Бердянск и пропадает ===
+    if NO_NEW_PLANES_RE.search(cleaned):
+        return [{
+            "action": "upsert",
+            "target_type": "Су-35",
+            "origin": MELITOPOL_BASE,
+            "dest": BERDYANSK_BASE,
+            "loc_is_dest": False,
+            "bearing": calc_bearing(MELITOPOL_BASE["lat"], MELITOPOL_BASE["lon"], BERDYANSK_BASE["lat"], BERDYANSK_BASE["lon"]),
+            "alt_override": None,
+            "count": 1,
+            "is_orbit": False,
+            "is_return": True,
+            "short_ttl_return": True,
+            "is_falling": False,
+            "force_new": False,
+            "multi_item": False,
+            "raw": re.sub(r"\s+", " ", cleaned).strip()[:160],
+            "from_ctx": False,
+            "from_reply": False,
+            "from_db_attach": False,
+            "from_default_count": False,
+            "from_move_fallback": False,
+        }], []
+
+    # === ПРАВИЛО: "Су-35 прикриття" -> спавнится и кружляет вокруг Мелитополя ===
+    if SU35_COVER_RE.search(cleaned) and not matcher.find_all(cleaned):
+        return [{
+            "action": "upsert",
+            "target_type": "Су-35",
+            "origin": MELITOPOL_BASE,
+            "dest": None,
+            "loc_is_dest": False,
+            "bearing": None,
+            "alt_override": None,
+            "count": 1,
+            "is_orbit": True,
+            "is_return": False,
+            "short_ttl_return": False,
+            "is_falling": False,
+            "force_new": False,
+            "multi_item": False,
+            "raw": re.sub(r"\s+", " ", cleaned).strip()[:160],
+            "from_ctx": False,
+            "from_reply": False,
+            "from_db_attach": False,
+            "from_default_count": False,
+            "from_move_fallback": False,
+        }], []
+
+    # === ПРАВИЛО: Сценарий Су-34 + КАБ ("пусковий маневр курсом на Оріхів з Токмака") ===
+    if LAUNCH_MANEUVER_RE.search(cleaned):
+        origin, dest, loc_is_dest = _split_origin_dest(cleaned, matcher)
+        if origin and dest:
+            raw_short = re.sub(r"\s+", " ", cleaned).strip()[:160]
+            brg_launch = calc_bearing(origin["lat"], origin["lon"], dest["lat"], dest["lon"])
+            brg_ret = calc_bearing(origin["lat"], origin["lon"], MELITOPOL_BASE["lat"], MELITOPOL_BASE["lon"])
+            kab_evt = {
+                "action": "upsert",
+                "target_type": "КАБ",
+                "origin": origin,
+                "dest": dest,
+                "loc_is_dest": False,
+                "bearing": brg_launch,
+                "alt_override": None,
+                "count": extract_count(cleaned),
+                "is_orbit": False,
+                "is_return": False,
+                "short_ttl_return": False,
+                "is_falling": False,
+                "force_new": True,
+                "multi_item": True,
+                "raw": raw_short,
+                "from_ctx": False,
+                "from_reply": False,
+                "from_db_attach": False,
+                "from_default_count": False,
+                "from_move_fallback": False,
+            }
+            su_evt = {
+                "action": "upsert",
+                "target_type": "Су-34",
+                "origin": origin,
+                "dest": MELITOPOL_BASE,
+                "loc_is_dest": False,
+                "bearing": brg_ret,
+                "alt_override": None,
+                "count": 1,
+                "is_orbit": False,
+                "is_return": True,
+                "short_ttl_return": True,
+                "is_falling": False,
+                "force_new": False,
+                "multi_item": True,
+                "raw": f"Су-34 відворот на Мелітополь -> Бердянськ | {raw_short}"[:160],
+                "from_ctx": False,
+                "from_reply": False,
+                "from_db_attach": False,
+                "from_default_count": False,
+                "from_move_fallback": False,
+            }
+            return [su_evt, kab_evt], []
 
     reply_type = (reply_ctx or {}).get("type")
     reply_origin = (reply_ctx or {}).get("origin")
@@ -1877,7 +2013,7 @@ async def process_parsed_event(
                             match = prow
                             break
 
-            if not match and not is_edit and ttype == "Су-34":
+            if not match and not is_edit and ttype in ("Су-34", "Су-35"):
                 su_row = await conn.fetchrow(
                     """
                     SELECT id, target_type, description, seen_count, updated_at,
@@ -1889,12 +2025,12 @@ async def process_parsed_event(
                            ) AS dist_m
                     FROM targets
                     WHERE status = 'active'
-                      AND target_type = 'Су-34'
+                      AND target_type = $3
                       AND (expires_at IS NULL OR expires_at >= (NOW() AT TIME ZONE 'UTC'))
                     ORDER BY updated_at DESC
                     LIMIT 1;
                     """,
-                    origin["lon"], origin["lat"],
+                    origin["lon"], origin["lat"], ttype,
                 )
                 if su_row and int(su_row["id"]) not in excl:
                     match = su_row
@@ -2064,7 +2200,7 @@ async def process_parsed_event(
                 geom, status, created_at, updated_at, seen_count, expires_at
             )
             VALUES (
-                $1, $2, '', $3,
+                $1, $2, $8, $3,
                 ST_SetSRID(ST_MakePoint($4, $5), 4326),
                 'active', $6::timestamp, $6::timestamp,
                 1, $7::timestamp
@@ -2072,7 +2208,7 @@ async def process_parsed_event(
             RETURNING id;
             """,
             ttype, desc, spawn_origin["location_id"],
-            spawn_origin["lon"], spawn_origin["lat"], evt_naive, expires_naive,
+            spawn_origin["lon"], spawn_origin["lat"], evt_naive, expires_naive, channel,
         )
         new_tid = int(new_id)
         if target_routes is not None:
@@ -2548,16 +2684,17 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
 
 async def run_selftest(pool: asyncpg.Pool, matcher: LocationMatcher, write_db: bool = False):
     samples = [
-        ("eyes_everywhere_ua", "Далі курсом на Відрадне", False),
-        ("eyes_everywhere_ua", "Відвернув до Вільноандріївки", False),
-        ("eyes_everywhere_ua", "На Георгіївське", False),
-        ("eyes_everywhere_ua", "Розвертається на Богатирівку", False),
-        ("eyes_everywhere_ua", "Новий реактивний до Новомиколаївки зі сходу", False),
+        ("eyes_everywhere_ua", "1 Василівка, 1 Григорівка", False),
+        ("eyes_everywhere_ua", "Пусковий маневр курсом на Оріхів з Токмака", False),
+        ("eyes_everywhere_ua", "КАБи розділилися: 1 Оріхів, 1 Тернувате", False),
+        ("eyes_everywhere_ua", "Су-35 прикриття", False),
+        ("eyes_everywhere_ua", "Без нових літаків на пускові", False),
+        ("eyes_everywhere_ua", "Бандероль з Азовського моря", False),
+        ("eyes_everywhere_ua", "Бандероль літають в Вільнянськ", False),
     ]
     mode_lbl = "ЗАПИСЬ В БД (--test-db)" if write_db else "DRY-RUN без изменений БД"
     print(f"=== ТЕСТ ПАРСЕРА ({mode_lbl}) ===")
     ctx_map: dict[str, str] = {}
-    launch_map: dict[str, dict] = {}
     last_reply: dict[str, dict[str, Any]] = {}
     routes: dict[int, deque[tuple[float, float]]] = {}
     for ch, msg, is_reply in samples:
