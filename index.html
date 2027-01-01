@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Щит Запоріжжя — Моніторинг</title>
+  <title>Щит Запоріжжя — Радар</title>
   <link
     rel="stylesheet"
     href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
@@ -11,8 +11,8 @@
   <style>
     :root {
       --bg-void: #050a14;
-      --bg-glass: rgba(8, 13, 24, 0.86);
-      --bg-glass-strong: rgba(7, 11, 20, 0.95);
+      --bg-glass: rgba(8, 13, 24, 0.88);
+      --bg-glass-strong: rgba(7, 11, 20, 0.96);
       --bg-card: rgba(17, 24, 39, 0.72);
       --bg-row: rgba(18, 22, 30, 0.96);
       --border-frost: rgba(56, 189, 248, 0.24);
@@ -21,11 +21,8 @@
       --frost: #38bdf8;
       --ice: #e0f2fe;
       --gold: #f5c542;
-      --gold-soft: rgba(245, 197, 66, 0.34);
       --red: #ff3b30;
       --orange: #fb923c;
-      --amber: #facc15;
-      --violet: #c084fc;
       --green: #22c55e;
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -778,6 +775,26 @@
       gap: 6px;
     }
 
+    .chat-form textarea {
+      flex: 1;
+      min-height: 36px;
+      max-height: 92px;
+      resize: vertical;
+      background: rgba(14, 18, 26, 0.94);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      outline: none;
+      font-family: var(--sans);
+    }
+
+    .chat-form textarea:focus {
+      border-color: rgba(239, 68, 68, 0.65);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.14);
+    }
+
     .list-meta-row {
       display: flex;
       align-items: center;
@@ -789,6 +806,7 @@
 
     .type-picker {
       position: relative;
+      flex: 1;
     }
 
     .picker-trigger {
@@ -815,8 +833,8 @@
     }
 
     .picker-trigger-icon {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -902,8 +920,8 @@
     }
 
     .picker-row-icon {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1491,11 +1509,16 @@
 
     <div class="tab-content active" id="tab-list">
       <div class="filter-bar">
-        <select id="targetFilterSelect" title="Фільтр за типом цілі">
-          <option value="all">Усі цілі</option>
-          <option value="none">Нічого не показувати</option>
-        </select>
-        <button id="refreshBtn" class="btn" type="button" style="padding:6px 9px;">↻</button>
+        <div class="type-picker" id="filterPicker">
+          <button class="picker-trigger" id="filterPickerTrigger" type="button">
+            <span class="picker-trigger-icon" id="filterPickerIcon"></span>
+            <span class="picker-trigger-label" id="filterPickerLabel">Усі цілі</span>
+            <span class="picker-trigger-cat" id="filterPickerCat">ВСІ</span>
+            <span class="picker-chevron">▾</span>
+          </button>
+          <div class="picker-menu" id="filterPickerMenu"></div>
+        </div>
+        <button id="refreshBtn" class="btn" type="button" style="padding:8px 10px;">↻</button>
       </div>
 
       <div class="target-list" id="targetList">
@@ -1522,7 +1545,7 @@
           <span>Точка старту / локація</span>
           <button id="pickStartBtn" class="btn" type="button" style="padding:2px 7px;font-size:10px;">На карті</button>
         </label>
-        <input id="locationSearch" type="text" placeholder="Пошук: ГЕС, Річпорт, Вантовий, БШ..." autocomplete="off" />
+        <input id="locationSearch" type="text" placeholder="Пошук: ГЕС, Річпорт, Вантовий, Осіпок..." autocomplete="off" />
         <select id="locationSelect">
           <option value="">— Обрати локацію —</option>
         </select>
@@ -1535,12 +1558,12 @@
       <div class="form-row">
         <label class="field-lbl">Траєкторія польоту</label>
         <select id="flightModeSelect">
-          <option value="auto">Авто (за типом цілі)</option>
+          <option value="straight">Прямий курс (без вигинів)</option>
+          <option value="static">На місці (без курсу)</option>
           <option value="curve">Дуга / маневр</option>
           <option value="ballistic">Балістична / пікірування</option>
           <option value="zigzag">Зигзаг / ухилення</option>
           <option value="orbit">Баражування (коло)</option>
-          <option value="straight">Прямий курс</option>
         </select>
       </div>
 
@@ -1557,10 +1580,10 @@
 
       <div class="form-row">
         <label class="field-lbl">
-          <span>Курс (якщо немає фінішу)</span>
-          <span id="bearingLabel" style="font-family:var(--mono);color:#7dd3fc;">315° ПН-ЗХ</span>
+          <span>Курс (якщо вказаний)</span>
+          <span id="bearingLabel" style="font-family:var(--mono);color:#7dd3fc;">Не задано</span>
         </label>
-        <input id="bearingInput" type="range" min="0" max="359" value="315" />
+        <input id="bearingInput" type="range" min="-1" max="359" value="-1" />
       </div>
 
       <div class="form-grid-2">
@@ -1591,7 +1614,7 @@
         </div>
         <div class="chat-messages" id="spawnMessages"></div>
         <form class="chat-form" id="spawnForm">
-          <input id="spawnInput" type="text" placeholder="Напр.: шахед на Малий" autocomplete="off" />
+          <textarea id="spawnInput" rows="2" placeholder="Напр.: реактиви&#10;2 Осіпок&#10;1 ТОТ Василівка"></textarea>
           <button class="btn danger" type="submit">Спавн</button>
         </form>
       </div>
@@ -1668,8 +1691,7 @@
   <div class="right-dock">
     <div class="dock-card">
       <div class="dock-row">
-        <button class="btn" data-layer="dark" type="button">Щит</button>
-        <button class="btn" data-layer="streets" type="button">Вулиці</button>
+        <button class="btn" data-layer="radar" type="button">Радар</button>
         <button class="btn" data-layer="sat" type="button">Супутник</button>
         <button class="btn" data-layer="topo" type="button">Рельєф</button>
       </div>
@@ -1694,8 +1716,8 @@
   <script>
     const API_BASE = "https://shield-zp-api.onrender.com";
     const ZP_CENTER = { lat: 47.8388, lon: 35.1396 };
-    const SETTINGS_KEY = "shield_zp_settings_v4";
-    const SPAWN_CHAT_KEY = "shield_zp_spawn_chat_v1";
+    const SETTINGS_KEY = "shield_zp_settings_v6";
+    const SPAWN_CHAT_KEY = "shield_zp_spawn_chat_v3";
 
     function loadSettings() {
       try {
@@ -1722,11 +1744,11 @@
     const saved = loadSettings();
 
     const BUILTIN_LOCATIONS = [
-      { id: "zp-metal", name: "Метал (пр. Металургів)", kind: "landmark", rank: 95, lat: 47.8573, lon: 35.1066, aliases: ["метал", "металург", "металлург", "проспект металургів"] },
+      { id: "zp-metal", name: "Метал (пр. Металургів)", kind: "landmark", rank: 95, lat: 47.8568, lon: 35.1023, aliases: ["метал", "металург", "металлург", "проспект металургів"] },
       { id: "zp-bsh", name: "БШ (Бульвар Шевченка)", kind: "landmark", rank: 95, lat: 47.8482, lon: 35.1180, aliases: ["бш", "бульвар шевченка", "шевченка"] },
       { id: "zp-zavody", name: "Заводи (Запоріжсталь)", kind: "landmark", rank: 94, lat: 47.8935, lon: 35.1585, aliases: ["заводи", "заводы", "запоріжсталь", "заводський", "завод"] },
       { id: "zp-skvortsova", name: "Скворцова", kind: "suburb", rank: 90, lat: 47.8825, lon: 35.1255, aliases: ["скворцова", "сквартсова", "скварцова"] },
-      { id: "zp-vantovyi", name: "Вантовий міст", kind: "bridge", rank: 96, lat: 47.8535, lon: 35.0912, aliases: ["вантовий", "вантовый", "вант"] },
+      { id: "zp-vantovyi", name: "Вантовий міст", kind: "bridge", rank: 96, lat: 47.8483, lon: 35.0919, aliases: ["вантовий", "вантовый", "вант"] },
       { id: "zp-arkovyi", name: "Арковий міст", kind: "bridge", rank: 96, lat: 47.8615, lon: 35.0762, aliases: ["арковий", "арковый", "арка"] },
       { id: "zp-preobr1", name: "Преображенського 1", kind: "bridge", rank: 95, lat: 47.8427, lon: 35.0942, aliases: ["преображенський 1", "преображенского 1", "преображенський1", "преобр 1"] },
       { id: "zp-preobr2", name: "Преображенського 2", kind: "bridge", rank: 95, lat: 47.8328, lon: 35.0752, aliases: ["преображенський 2", "преображенского 2", "преображенський2", "преобр 2"] },
@@ -1736,10 +1758,11 @@
       { id: "zp-kosmos", name: "Космос", kind: "suburb", rank: 90, lat: 47.7850, lon: 35.1970, aliases: ["космос", "комунарський"] },
       { id: "zp-pisky", name: "Піски (Південний)", kind: "suburb", rank: 90, lat: 47.7685, lon: 35.1715, aliases: ["піски", "пески", "південний", "южный"] },
       { id: "zp-baburka", name: "Бабурка (Хортицький)", kind: "suburb", rank: 92, lat: 47.8280, lon: 35.0360, aliases: ["бабурка", "хортицький"] },
-      { id: "zp-osypok", name: "Осипенківський", kind: "suburb", rank: 89, lat: 47.8820, lon: 35.0480, aliases: ["осипок", "осипенківський", "осипенковский"] },
+      { id: "zp-osypok", name: "Осипенківський", kind: "suburb", rank: 89, lat: 47.8820, lon: 35.0480, aliases: ["осіпок", "осипок", "осипенківський", "осипенковский"] },
       { id: "zp-borod", name: "Бородінський", kind: "suburb", rank: 89, lat: 47.8875, lon: 35.0805, aliases: ["бородінський", "бородинский", "бородок"] },
       { id: "zp-khortytsia", name: "о. Хортиця", kind: "landmark", rank: 92, lat: 47.8330, lon: 35.0950, aliases: ["хортиця", "хортица"] },
       { id: "zp-vokzal", name: "Запоріжжя-1", kind: "station", rank: 90, lat: 47.7985, lon: 35.1820, aliases: ["вокзал", "запоріжжя-1", "зп1", "зп-1"] },
+      { id: "zp-vasylivka", name: "Василівка", kind: "town", rank: 88, lat: 47.4426, lon: 35.2768, aliases: ["василівка", "васильевка", "василів"] },
       { id: "zp-center", name: "Запоріжжя (Центр)", kind: "city", rank: 100, lat: 47.8388, lon: 35.1396, aliases: ["запоріжжя", "запорожье", "центр", "зп"] }
     ];
 
@@ -1751,20 +1774,20 @@
     };
 
     const TARGET_DEFS = {
-      "Шахед": {
-        cat: "uav", color: "#ef4444", glow: "rgba(239,68,68,0.45)", alt: 1100, speed: 185, mode: "zigzag",
-        aliases: ["shahed", "шахед", "шахет", "геран", "geran", "бпла шахед"]
-      },
       "Реактивний БпЛА": {
-        cat: "uav", color: "#f97316", glow: "rgba(249,115,22,0.5)", alt: 2400, speed: 520, mode: "curve",
-        aliases: ["реактив", "shahed-238", "jet uav", "джет"]
+        cat: "uav", color: "#f97316", glow: "rgba(249,115,22,0.5)", alt: 2400, speed: 520, mode: "straight",
+        aliases: ["реактивний", "реактивні", "реактиви", "реактивы", "реактивка", "реактив", "shahed-238", "jet uav", "джет"]
+      },
+      "Шахед": {
+        cat: "uav", color: "#ef4444", glow: "rgba(239,68,68,0.45)", alt: 1100, speed: 185, mode: "straight",
+        aliases: ["shahed", "шахед", "шахеди", "шахеды", "шахет", "геран", "geran", "бпла шахед"]
       },
       "Невідомий БпЛА": {
-        cat: "uav", color: "#94a3b8", glow: "rgba(148,163,184,0.45)", alt: 900, speed: 150, mode: "zigzag",
+        cat: "uav", color: "#94a3b8", glow: "rgba(148,163,184,0.45)", alt: 900, speed: 150, mode: "straight",
         aliases: ["невідомий", "неизвестн", "unknown", "бпла", "uav", "дрон"]
       },
       "FPV-дрон": {
-        cat: "uav", color: "#ef4444", glow: "rgba(239,68,68,0.5)", alt: 140, speed: 95, mode: "zigzag",
+        cat: "uav", color: "#ef4444", glow: "rgba(239,68,68,0.5)", alt: 140, speed: 95, mode: "straight",
         aliases: ["fpv", "фпв"]
       },
       "БпЛА Молнія": {
@@ -1772,7 +1795,7 @@
         aliases: ["молнія", "молния", "molniya"]
       },
       "Ланцет": {
-        cat: "uav", color: "#84cc16", glow: "rgba(132,204,22,0.4)", alt: 600, speed: 130, mode: "orbit",
+        cat: "uav", color: "#84cc16", glow: "rgba(132,204,22,0.4)", alt: 600, speed: 130, mode: "straight",
         aliases: ["ланцет", "lancet"]
       },
       "Розвідувальний БпЛА": {
@@ -1780,15 +1803,15 @@
         aliases: ["розвід", "развед", "орлан", "orlan", "zala", "зала", "supercam", "суперкам"]
       },
       "Бандероль": {
-        cat: "missile", color: "#60a5fa", glow: "rgba(96,165,250,0.45)", alt: 1500, speed: 580, mode: "curve",
+        cat: "missile", color: "#60a5fa", glow: "rgba(96,165,250,0.45)", alt: 1500, speed: 580, mode: "straight",
         aliases: ["бандерол"]
       },
       "КАБ": {
-        cat: "missile", color: "#a3e635", glow: "rgba(163,230,53,0.4)", alt: 6500, speed: 680, mode: "glide",
-        aliases: ["каб", "фаб", "fab", "умпк", "авіабомб"]
+        cat: "missile", color: "#a3e635", glow: "rgba(163,230,53,0.4)", alt: 6500, speed: 680, mode: "straight",
+        aliases: ["каб", "каби", "кабы", "фаб", "fab", "умпк", "авіабомб"]
       },
       "Ракета": {
-        cat: "missile", color: "#ff3b30", glow: "rgba(255,59,48,0.55)", alt: 280, speed: 860, mode: "curve",
+        cat: "missile", color: "#ff3b30", glow: "rgba(255,59,48,0.55)", alt: 280, speed: 860, mode: "straight",
         aliases: ["ракет", "крилат", "кр ", "х-59", "х-101", "х-69", "калібр", "missile"]
       },
       "Балістика": {
@@ -1804,23 +1827,23 @@
         aliases: ["артил", "снаряд", "обстріл", "artillery"]
       },
       "Су-30": {
-        cat: "air", color: "#7da2ce", glow: "rgba(125,162,206,0.48)", alt: 9600, speed: 1120, mode: "curve",
+        cat: "air", color: "#7da2ce", glow: "rgba(125,162,206,0.48)", alt: 9600, speed: 1120, mode: "straight",
         aliases: ["су-30", "су30", "su-30", "su30"]
       },
       "Су-34": {
-        cat: "air", color: "#60a5fa", glow: "rgba(96,165,250,0.52)", alt: 8800, speed: 980, mode: "curve",
+        cat: "air", color: "#60a5fa", glow: "rgba(96,165,250,0.52)", alt: 8800, speed: 980, mode: "straight",
         aliases: ["су-34", "су34", "su-34", "su34"]
       },
       "Су-35": {
-        cat: "air", color: "#93c5fd", glow: "rgba(147,197,253,0.48)", alt: 10500, speed: 1250, mode: "curve",
+        cat: "air", color: "#93c5fd", glow: "rgba(147,197,253,0.48)", alt: 10500, speed: 1250, mode: "straight",
         aliases: ["су-35", "су35", "su-35", "su35"]
       },
       "Су-57": {
-        cat: "air", color: "#67e8f9", glow: "rgba(103,232,249,0.46)", alt: 11800, speed: 1400, mode: "curve",
+        cat: "air", color: "#67e8f9", glow: "rgba(103,232,249,0.46)", alt: 11800, speed: 1400, mode: "straight",
         aliases: ["су-57", "су57", "su-57", "su57"]
       },
       "Авіація": {
-        cat: "air", color: "#94a3b8", glow: "rgba(148,163,184,0.48)", alt: 8200, speed: 900, mode: "curve",
+        cat: "air", color: "#94a3b8", glow: "rgba(148,163,184,0.48)", alt: 8200, speed: 900, mode: "straight",
         aliases: ["авіац", "авиац", "літак", "самолет", "тактична", "миг", "міг"]
       }
     };
@@ -2085,39 +2108,32 @@
     const mapStyle = {
       version: 8,
       sources: {
-        esriDarkBase: {
+        cartoDarkNoLabels: {
           type: "raster",
-          tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
+          tiles: ["https://basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}@2x.png"],
           tileSize: 256,
-          maxzoom: 16,
-          attribution: "Tiles &copy; Esri"
+          maxzoom: 19,
+          attribution: "&copy; CARTO &copy; OpenStreetMap"
         },
-        esriDarkRef: {
+        googleHybridLabels: {
           type: "raster",
-          tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"],
+          tiles: ["https://mt1.google.com/vt/lyrs=h&hl=uk&x={x}&y={y}&z={z}"],
           tileSize: 256,
-          maxzoom: 16
+          maxzoom: 20
         },
-        esriStreets: {
+        googleSat: {
           type: "raster",
-          tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"],
+          tiles: ["https://mt1.google.com/vt/lyrs=y&hl=uk&x={x}&y={y}&z={z}"],
           tileSize: 256,
-          maxzoom: 18,
-          attribution: "Tiles &copy; Esri"
+          maxzoom: 20,
+          attribution: "&copy; Google Maps"
         },
-        esriSat: {
+        googleTerrain: {
           type: "raster",
-          tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+          tiles: ["https://mt1.google.com/vt/lyrs=p&hl=uk&x={x}&y={y}&z={z}"],
           tileSize: 256,
-          maxzoom: 18,
-          attribution: "Tiles &copy; Esri"
-        },
-        esriTopo: {
-          type: "raster",
-          tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"],
-          tileSize: 256,
-          maxzoom: 18,
-          attribution: "Tiles &copy; Esri"
+          maxzoom: 20,
+          attribution: "&copy; Google Maps"
         }
       },
       layers: [
@@ -2127,53 +2143,42 @@
           paint: { "background-color": "#050c19" }
         },
         {
-          id: "lyr-dark-base",
+          id: "lyr-radar-base",
           type: "raster",
-          source: "esriDarkBase",
+          source: "cartoDarkNoLabels",
           layout: { visibility: "visible" },
           paint: {
-            "raster-opacity": 0.9,
-            "raster-brightness-max": 0.86,
-            "raster-contrast": 0.22
+            "raster-opacity": 0.95,
+            "raster-contrast": 0.12
           }
         },
         {
-          id: "lyr-dark-ref",
+          id: "lyr-radar-labels",
           type: "raster",
-          source: "esriDarkRef",
+          source: "googleHybridLabels",
           layout: { visibility: "visible" },
-          paint: { "raster-opacity": 0.9 }
-        },
-        {
-          id: "lyr-streets",
-          type: "raster",
-          source: "esriStreets",
-          layout: { visibility: "none" },
           paint: {
-            "raster-brightness-max": 0.78,
-            "raster-contrast": 0.16,
-            "raster-saturation": -0.15
+            "raster-opacity": 0.9
           }
         },
         {
           id: "lyr-sat",
           type: "raster",
-          source: "esriSat",
+          source: "googleSat",
           layout: { visibility: "none" },
           paint: {
-            "raster-brightness-max": 0.84,
-            "raster-contrast": 0.14
+            "raster-brightness-max": 0.94,
+            "raster-contrast": 0.06
           }
         },
         {
           id: "lyr-topo",
           type: "raster",
-          source: "esriTopo",
+          source: "googleTerrain",
           layout: { visibility: "none" },
           paint: {
-            "raster-brightness-max": 0.84,
-            "raster-contrast": 0.22,
-            "raster-saturation": 0.1
+            "raster-brightness-max": 0.88,
+            "raster-contrast": 0.12
           }
         }
       ]
@@ -2189,7 +2194,7 @@
       bearing: 0,
       maxPitch: 60,
       minZoom: 5.5,
-      maxZoom: 17.5,
+      maxZoom: 18.5,
       dragRotate: isInitial3d,
       pitchWithRotate: isInitial3d,
       touchPitch: isInitial3d,
@@ -2204,10 +2209,11 @@
       locations: [...BUILTIN_LOCATIONS],
       liveTargets: [],
       localTargets: [],
-      baseLayer: saved.baseLayer || "dark",
+      baseLayer: ["radar", "sat", "topo"].includes(saved.baseLayer) ? saved.baseLayer : "radar",
       is3d: isInitial3d,
       filter: "all",
       selectedType: "Шахед",
+      lastSpawnType: "Реактивний БпЛА",
       selectedId: null,
       followId: null,
       snowEnabled: saved.snowEnabled !== undefined ? Boolean(saved.snowEnabled) : true,
@@ -2261,6 +2267,7 @@
 
     function modeLabel(mode) {
       return {
+        static: "На місці",
         straight: "Пряма",
         curve: "Дуга",
         ballistic: "Балістика",
@@ -2287,8 +2294,10 @@
       const dist = distanceKm(curLat, curLon, ZP_CENTER.lat, ZP_CENTER.lon);
       if (dist < 3.5) return "< 3 км (ЗП)";
       const dStr = `${Math.round(dist)} км`;
+      if (tObj.mode === "static") return `${dStr} · на місці`;
       if (tObj.mode === "orbit") return `${dStr} · кружляє`;
       if (tObj.arrived) return `${dStr} · на місці`;
+      if (tObj.bearing === null) return dStr;
 
       const rad = (tObj.bearing * Math.PI) / 180;
       const mvX = Math.sin(rad);
@@ -2321,7 +2330,7 @@
 
     function easeOutDecel(p) {
       const x = Math.min(Math.max(p, 0), 1);
-      return 1 - Math.pow(1 - x, 2.2);
+      return 1 - Math.pow(1 - x, 2.0);
     }
 
     function formatTime(iso) {
@@ -2363,8 +2372,8 @@
         bearing: null,
         alt: def.alt,
         speed: def.speed,
-        mode: def.mode,
-        curve: 0.28,
+        mode: null,
+        curve: 0.24,
         dest: null,
         isFalling: false
       };
@@ -2391,10 +2400,10 @@
         else if (/(северо-восток|північний схід|пн-сх|пнсх)/.test(low)) meta.bearing = 45;
         else if (/(юго-запад|південний захід|пд-зх|пдзх)/.test(low)) meta.bearing = 225;
         else if (/(юго-восток|південний схід|пд-сх|пдсх)/.test(low)) meta.bearing = 135;
-        else if (/(север|північ|на запоріж|на запорож)/.test(low)) meta.bearing = 0;
-        else if (/(восток|схід)/.test(low)) meta.bearing = 90;
-        else if (/(юг|південь)/.test(low)) meta.bearing = 180;
-        else if (/(запад|захід)/.test(low)) meta.bearing = 270;
+        else if (/(на північ|північний|северный|на запоріж|на запорож)/.test(low)) meta.bearing = 0;
+        else if (/(на схід|східний|восточный)/.test(low)) meta.bearing = 90;
+        else if (/(на південь|південний|южный)/.test(low)) meta.bearing = 180;
+        else if (/(на захід|західний|западный)/.test(low)) meta.bearing = 270;
       }
 
       meta.cleanDesc = raw
@@ -2414,10 +2423,6 @@
 
       const parsed = parseMetaFromText(raw.description, def);
       let mode = parsed.mode;
-      if (!["straight", "curve", "ballistic", "glide", "zigzag", "orbit"].includes(mode)) {
-        mode = def.mode;
-      }
-
       let startLat = lat;
       let startLon = lon;
       let endLat = lat;
@@ -2434,21 +2439,24 @@
         const dLon = (endLon - startLon) * Math.cos((((startLat + endLat) / 2) * Math.PI) / 180);
         const dLat = endLat - startLat;
         bearing = ((Math.atan2(dLon, dLat) * 180) / Math.PI + 360) % 360;
-      } else {
-        if (bearing === null) {
-          const dLon = (ZP_CENTER.lon - startLon) * Math.cos((startLat * Math.PI) / 180);
-          const dLat = ZP_CENTER.lat - startLat;
-          bearing = distanceKm(startLat, startLon, ZP_CENTER.lat, ZP_CENTER.lon) > 8
-            ? ((Math.atan2(dLon, dLat) * 180) / Math.PI + 360) % 360
-            : 315;
+        if (!mode || !["straight", "curve", "ballistic", "glide", "zigzag", "orbit", "static"].includes(mode)) {
+          mode = "straight";
         }
-        const legKm = mode === "ballistic" ? 42 : mode === "glide" ? 30 : def.cat === "air" ? 55 : 22;
+      } else if (bearing !== null) {
+        if (!mode || !["straight", "curve", "ballistic", "glide", "zigzag", "orbit", "static"].includes(mode)) {
+          mode = "straight";
+        }
+        const legKm = mode === "ballistic" ? 42 : mode === "glide" ? 30 : def.cat === "air" ? 50 : 20;
         const dest = offsetLatLon(startLat, startLon, bearing, legKm);
         endLat = dest.lat;
         endLon = dest.lon;
+      } else {
+        mode = mode === "orbit" ? "orbit" : "static";
+        endLat = lat;
+        endLon = lon;
       }
 
-      const routeLenKm = Math.max(distanceKm(startLat, startLon, endLat, endLon), 5);
+      const routeLenKm = mode === "static" ? 0 : Math.max(distanceKm(startLat, startLon, endLat, endLon), 4);
       const cycleSec = mode === "orbit"
         ? 18
         : mode === "ballistic"
@@ -2485,7 +2493,7 @@
         startLon,
         endLat,
         endLon,
-        bearing: Math.round(bearing ?? 0),
+        bearing: bearing !== null ? Math.round(bearing) : null,
         alt: parsed.alt,
         speed: parsed.speed,
         mode,
@@ -2494,7 +2502,7 @@
         waves: 2.2,
         cycleSec,
         phase: hash / 997,
-        arrived: false,
+        arrived: mode === "static",
         isFalling: Boolean(parsed.isFalling || raw.status === "falling" || raw.status === "down"),
         routeLenKm: Math.round(routeLenKm * 10) / 10,
         distToZpStart: Math.round(distanceKm(startLat, startLon, ZP_CENTER.lat, ZP_CENTER.lon))
@@ -2503,6 +2511,10 @@
 
     function evaluateRoute(tObj, tRaw) {
       const { startLat, startLon, endLat, endLon, mode, alt, curve, orbitRadiusKm, waves } = tObj;
+      if (mode === "static") {
+        return { lat: startLat, lon: startLon, alt };
+      }
+
       const t = mode === "orbit"
         ? ((tRaw % 1) + 1) % 1
         : Math.min(Math.max(tRaw, 0), 1);
@@ -2539,7 +2551,7 @@
         return {
           lat: u * u * startLat + 2 * u * t * cLat + t * t * endLat,
           lon: u * u * startLon + 2 * u * t * cLon + t * t * endLon,
-          alt: alt * (0.9 + 0.14 * Math.sin(Math.PI * t))
+          alt: alt * (0.92 + 0.12 * Math.sin(Math.PI * t))
         };
       }
 
@@ -2548,16 +2560,16 @@
         const baseLat = startLat + dLat * t + ny * arcOff * Math.sin(Math.PI * t);
         const baseLon = startLon + dLon * t + nx * arcOff * Math.sin(Math.PI * t);
         const env = Math.sin(Math.PI * t);
-        const weave = Math.sin(t * Math.PI * 2 * waves) * 0.11 * len * env;
+        const weave = Math.sin(t * Math.PI * 2 * waves) * 0.09 * len * env;
         return {
           lat: baseLat + ny * weave,
           lon: baseLon + nx * weave,
-          alt: alt * (0.85 + 0.2 * Math.sin(t * Math.PI * 4))
+          alt: alt * (0.88 + 0.16 * Math.sin(t * Math.PI * 4))
         };
       }
 
       if (mode === "ballistic") {
-        const slight = 0.07 * len * Math.sin(Math.PI * t);
+        const slight = 0.06 * len * Math.sin(Math.PI * t);
         return {
           lat: startLat + dLat * t + ny * slight,
           lon: startLon + dLon * t + nx * slight,
@@ -2566,7 +2578,7 @@
       }
 
       if (mode === "glide") {
-        const slight = curve * 0.25 * len * Math.sin(Math.PI * t);
+        const slight = curve * 0.2 * len * Math.sin(Math.PI * t);
         return {
           lat: startLat + dLat * t + ny * slight,
           lon: startLon + dLon * t + nx * slight,
@@ -2577,7 +2589,7 @@
       return {
         lat: startLat + dLat * t,
         lon: startLon + dLon * t,
-        alt: alt * (0.94 + 0.06 * Math.sin(Math.PI * t))
+        alt: alt * (0.96 + 0.04 * Math.sin(Math.PI * t))
       };
     }
 
@@ -2666,57 +2678,6 @@
       }
     }
 
-    function drawLocationLabels(w, h) {
-      const zoom = map.getZoom();
-      if (zoom < 9.2) return;
-
-      const minRank = zoom >= 11.4 ? 0 : zoom >= 10.4 ? 60 : 85;
-      const boxes = [];
-      ctx.textAlign = "center";
-      ctx.textBaseline = "bottom";
-      ctx.lineJoin = "round";
-
-      for (const loc of state.locations) {
-        if ((loc.rank || 30) < minRank) continue;
-        const p = map.project([loc.lon, loc.lat]);
-        if (p.x < 10 || p.x > w - 10 || p.y < 60 || p.y > h - 25) continue;
-
-        const isMajor = (loc.rank || 30) >= 85;
-        const estW = loc.name.length * 6.2 + 12;
-        const estH = 15;
-        const x0 = p.x - estW / 2;
-        const y0 = p.y - 7 - estH;
-        const x1 = x0 + estW;
-        const y1 = y0 + estH;
-
-        let collides = false;
-        for (let j = 0; j < boxes.length; j++) {
-          const b = boxes[j];
-          if (x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]) {
-            collides = true;
-            break;
-          }
-        }
-        if (collides) continue;
-
-        boxes.push([x0, y0, x1, y1]);
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, isMajor ? 3.2 : 2.1, 0, Math.PI * 2);
-        ctx.fillStyle = loc.kind === "bridge" || loc.kind === "dam" ? "#38bdf8" : "#f5c542";
-        ctx.fill();
-
-        ctx.font = isMajor
-          ? "700 10.5px system-ui, -apple-system, sans-serif"
-          : "600 9.5px system-ui, -apple-system, sans-serif";
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "rgba(4, 9, 18, 0.92)";
-        ctx.strokeText(loc.name, p.x, p.y - 6);
-        ctx.fillStyle = isMajor ? "rgba(224, 242, 254, 0.95)" : "rgba(203, 213, 225, 0.85)";
-        ctx.fillText(loc.name, p.x, p.y - 6);
-      }
-    }
-
     function drawRuler() {
       if (state.rulerPoints.length === 0) return;
       ctx.save();
@@ -2768,7 +2729,6 @@
       const h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
 
-      drawLocationLabels(w, h);
       drawRuler();
 
       const allUnfiltered = getAllTargetsUnfiltered();
@@ -2784,11 +2744,11 @@
         const routeKey = getRouteKey(tObj);
         let flight = state.flightProgress.get(tObj.uid);
         let t = 0;
-        let arrived = false;
+        let arrived = tObj.mode === "static";
 
         if (tObj.mode === "orbit") {
           t = ((tNowSec / tObj.cycleSec) + tObj.phase) % 1;
-        } else {
+        } else if (tObj.mode !== "static") {
           if (!flight || flight.key !== routeKey) {
             flight = { key: routeKey, startedAtMs: nowMs };
             state.flightProgress.set(tObj.uid, flight);
@@ -2807,36 +2767,42 @@
         const cur = evaluateRoute(tObj, t);
         const curP = projectPt(cur.lon, cur.lat, cur.alt);
 
-        const dtLook = 0.015;
-        const lookT = tObj.mode === "orbit" ? (t + dtLook) % 1 : Math.min(1, t + dtLook);
-        const backT = tObj.mode === "orbit" ? (t - dtLook + 1) % 1 : Math.max(0, t - dtLook);
-        const nextPt = evaluateRoute(tObj, lookT);
-        const prevPt = evaluateRoute(tObj, backT);
-        const nextP = projectPt(nextPt.lon, nextPt.lat, cur.alt);
-        const prevP = projectPt(prevPt.lon, prevPt.lat, cur.alt);
-        const rawAngle = (Math.atan2(nextP.x - prevP.x, -(nextP.y - prevP.y)) * 180) / Math.PI;
+        let targetAngle = tObj.bearing !== null ? tObj.bearing : 0;
+        if (tObj.mode !== "static") {
+          const dtLook = 0.018;
+          const lookT = tObj.mode === "orbit" ? (t + dtLook) % 1 : Math.min(1, t + dtLook);
+          const backT = tObj.mode === "orbit" ? (t - dtLook + 1) % 1 : Math.max(0, t - dtLook);
+          const nextPt = evaluateRoute(tObj, lookT);
+          const prevPt = evaluateRoute(tObj, backT);
+          const nextP = projectPt(nextPt.lon, nextPt.lat, cur.alt);
+          const prevP = projectPt(prevPt.lon, prevPt.lat, cur.alt);
+          targetAngle = (Math.atan2(nextP.x - prevP.x, -(nextP.y - prevP.y)) * 180) / Math.PI;
+        }
+
         let smAngle = state.smoothAngles.get(tObj.uid);
         if (smAngle == null) {
-          smAngle = rawAngle;
+          smAngle = targetAngle;
         } else {
-          let diff = ((rawAngle - smAngle + 540) % 360) - 180;
-          smAngle += diff * 0.25;
+          let diff = ((targetAngle - smAngle + 540) % 360) - 180;
+          smAngle += diff * 0.12;
         }
         state.smoothAngles.set(tObj.uid, smAngle);
 
-        const steps = 36;
-        ctx.beginPath();
-        for (let i = 0; i <= steps; i++) {
-          const pt = evaluateRoute(tObj, i / steps);
-          const pp = projectPt(pt.lon, pt.lat, pt.alt);
-          if (i === 0) ctx.moveTo(pp.x, pp.y);
-          else ctx.lineTo(pp.x, pp.y);
+        if (tObj.mode !== "static") {
+          const steps = 36;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const pt = evaluateRoute(tObj, i / steps);
+            const pp = projectPt(pt.lon, pt.lat, pt.alt);
+            if (i === 0) ctx.moveTo(pp.x, pp.y);
+            else ctx.lineTo(pp.x, pp.y);
+          }
+          ctx.strokeStyle = tObj.uid === state.selectedId ? tObj.color : tObj.glow;
+          ctx.lineWidth = tObj.uid === state.selectedId ? 2.4 : 1.6;
+          ctx.setLineDash(tObj.mode === "ballistic" ? [6, 4] : []);
+          ctx.stroke();
+          ctx.setLineDash([]);
         }
-        ctx.strokeStyle = tObj.uid === state.selectedId ? tObj.color : tObj.glow;
-        ctx.lineWidth = tObj.uid === state.selectedId ? 2.4 : 1.6;
-        ctx.setLineDash(tObj.mode === "ballistic" ? [6, 4] : []);
-        ctx.stroke();
-        ctx.setLineDash([]);
 
         let el = targetDomMap.get(tObj.uid);
         if (!el) {
@@ -2948,7 +2914,10 @@
             };
           })
           .filter(Boolean);
-        state.locations = [...BUILTIN_LOCATIONS, ...remote].sort((a, b) => (b.rank || 0) - (a.rank || 0));
+
+        const remoteNames = new Set(remote.map(r => r.name.toLowerCase()));
+        const fallback = BUILTIN_LOCATIONS.filter(b => !remoteNames.has(b.name.toLowerCase()));
+        state.locations = [...remote, ...fallback].sort((a, b) => (b.rank || 0) - (a.rank || 0));
         populateLocationSelect("");
       } catch (_) {
         populateLocationSelect("");
@@ -3030,6 +2999,7 @@
         const ttl = formatTtl(tObj.expiresMs, nowMs);
         const selCls = tObj.uid === state.selectedId ? " selected" : "";
         const expCls = ttl.cls === "expired" ? " expired" : "";
+        const courseTxt = tObj.bearing !== null ? `${tObj.bearing}° ${compassName(tObj.bearing)}` : "без курсу";
         return `
           <div class="target-card${selCls}${expCls}" data-uid="${escapeHtml(tObj.uid)}">
             <div class="tc-icon">${getTargetSvg(tObj.canonical, 26)}</div>
@@ -3049,7 +3019,7 @@
               <div class="tc-stats">
                 <span>${tObj.alt}м</span>
                 <span>${tObj.speed} км/год</span>
-                <span>${tObj.bearing}° ${compassName(tObj.bearing)}</span>
+                <span>${courseTxt}</span>
                 <span class="ttl-chip ${ttl.cls}">${ttl.text}</span>
               </div>
             </div>
@@ -3085,7 +3055,7 @@
       document.getElementById("telName").textContent = tObj.name;
       document.getElementById("telMetaLine").textContent = `${tObj.locationName} · ${formatTime(tObj.time)}`;
       document.getElementById("telMode").textContent = modeLabel(tObj.mode);
-      document.getElementById("telDiag").textContent = `${tObj.routeLenKm} км`;
+      document.getElementById("telDiag").textContent = tObj.routeLenKm > 0 ? `${tObj.routeLenKm} км` : "0 км";
       document.getElementById("telSeen").textContent = `×${tObj.seenCount}`;
       document.getElementById("telDesc").textContent = tObj.description || "—";
       document.getElementById("telFollowBtn").classList.toggle("active", state.followId === uid);
@@ -3100,7 +3070,9 @@
     function updateTelemetryDynamic(tObj, cur) {
       document.getElementById("telAlt").textContent = `${Math.round(cur.alt)} м`;
       document.getElementById("telSpeed").textContent = `${tObj.speed} км/год`;
-      document.getElementById("telCourse").textContent = `${tObj.bearing}° ${compassName(tObj.bearing)}`;
+      document.getElementById("telCourse").textContent = tObj.bearing !== null
+        ? `${tObj.bearing}° ${compassName(tObj.bearing)}`
+        : "Не задано";
       document.getElementById("telEta").textContent = formatEtaInfo(cur.lat, cur.lon, tObj);
       const ttl = formatTtl(tObj.expiresMs);
       const ttlEl = document.getElementById("telTtl");
@@ -3153,7 +3125,7 @@
       const box = document.getElementById("spawnMessages");
       const items = loadSpawnChat();
       if (items.length === 0) {
-        box.innerHTML = `<div class="empty-msg">Напиши, наприклад:<br><b>«шахед на Малий»</b><br><b>«каб на ГЕС»</b><br><b>«балістика на Вантовий»</b></div>`;
+        box.innerHTML = `<div class="empty-msg">Можна писати списком:<br><b>реактиви</b><br><b>2 Осіпок</b><br><b>1 ТОТ Василівка</b></div>`;
         return;
       }
       box.innerHTML = items.map(m => `
@@ -3168,55 +3140,125 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function parseAndSpawnText(text) {
-      const low = text.toLowerCase();
-      let matchedType = null;
-      for (const [name, def] of Object.entries(TARGET_DEFS)) {
-        if (low.includes(name.toLowerCase()) || def.aliases.some(a => low.includes(a))) {
-          matchedType = name;
-          break;
+    function parseAndSpawnText(rawText) {
+      const lines = String(rawText || "")
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      let spawnedCount = 0;
+      let lastObj = null;
+
+      for (const line of lines) {
+        const cleaned = line.replace(/\bтот\b/gi, " ").replace(/\s+/g, " ").trim();
+        const low = cleaned.toLowerCase();
+
+        let qty = 1;
+        const mQty = cleaned.match(/^(\d{1,2})\s+(.+)$/);
+        if (mQty) {
+          qty = Math.min(Math.max(Number(mQty[1]), 1), 12);
         }
-      }
-      let matchedLoc = null;
-      for (const loc of state.locations) {
-        if ((loc.aliases || []).some(a => a && low.includes(a)) || low.includes(loc.name.toLowerCase())) {
-          matchedLoc = loc;
-          break;
+
+        let matchedType = null;
+        for (const [name, def] of Object.entries(TARGET_DEFS)) {
+          if (low.includes(name.toLowerCase()) || def.aliases.some(a => low.includes(a))) {
+            matchedType = name;
+            state.lastSpawnType = name;
+            break;
+          }
         }
-      }
-      if (!matchedType) {
-        pushSpawnMsg("Система", "Не вдалося розпізнати тип цілі (напр. шахед, каб, балістика, fpv).", "err");
-        return;
-      }
-      if (!matchedLoc) {
-        matchedLoc = BUILTIN_LOCATIONS.find(l => l.id === "zp-center");
+
+        let matchedLoc = null;
+        for (const loc of state.locations) {
+          const aliases = loc.aliases || [];
+          if (aliases.some(a => a && low.includes(a)) || low.includes(loc.name.toLowerCase())) {
+            matchedLoc = loc;
+            break;
+          }
+        }
+
+        if (!matchedLoc && matchedType) {
+          continue;
+        }
+
+        if (matchedLoc) {
+          const finalType = matchedType || state.lastSpawnType || "Реактивний БпЛА";
+          for (let i = 0; i < qty; i++) {
+            const jitterLat = qty > 1 ? (Math.random() - 0.5) * 0.012 : 0;
+            const jitterLon = qty > 1 ? (Math.random() - 0.5) * 0.016 : 0;
+            const tObj = buildTargetObject({
+              id: Date.now() + Math.floor(Math.random() * 10000) + i,
+              target_type: finalType,
+              location_name: matchedLoc.name,
+              lat: matchedLoc.lat + jitterLat,
+              lon: matchedLoc.lon + jitterLon,
+              description: line
+            }, true);
+            state.localTargets.unshift(tObj);
+            lastObj = tObj;
+            spawnedCount++;
+          }
+        }
       }
 
-      const tObj = buildTargetObject({
-        id: Date.now(),
-        target_type: matchedType,
-        location_name: matchedLoc.name,
-        lat: matchedLoc.lat,
-        lon: matchedLoc.lon,
-        description: text
-      }, true);
-      state.localTargets.unshift(tObj);
-      playPing();
-      pushSpawnMsg("Система", `Заспавнено: ${matchedType} → ${matchedLoc.name}`, "sys");
-      selectTarget(tObj.uid, true);
+      if (spawnedCount > 0 && lastObj) {
+        playPing();
+        pushSpawnMsg("Система", `Заспавнено цілей: ${spawnedCount} (${lastObj.name})`, "sys");
+        selectTarget(lastObj.uid, true);
+      } else {
+        pushSpawnMsg("Система", `Запам'ятав тип: ${state.lastSpawnType}. Вкажи локацію (напр.: 2 Осіпок).`, "sys");
+      }
     }
 
     function initTypePickerAndFilter() {
-      const filterSel = document.getElementById("targetFilterSelect");
-      TARGET_NAMES.forEach(name => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        filterSel.appendChild(opt);
-      });
-      filterSel.addEventListener("change", () => {
-        state.filter = filterSel.value;
+      const filterPicker = document.getElementById("filterPicker");
+      const filterMenu = document.getElementById("filterPickerMenu");
+      const filterTrigger = document.getElementById("filterPickerTrigger");
+
+      function updateFilterTrigger(val) {
+        state.filter = val;
+        if (val === "all") {
+          document.getElementById("filterPickerIcon").innerHTML = "";
+          document.getElementById("filterPickerLabel").textContent = "Усі цілі";
+          document.getElementById("filterPickerCat").textContent = "ВСІ";
+        } else if (val === "none") {
+          document.getElementById("filterPickerIcon").innerHTML = "";
+          document.getElementById("filterPickerLabel").textContent = "Нічого не показувати";
+          document.getElementById("filterPickerCat").textContent = "0";
+        } else {
+          const def = resolveTargetDef(val);
+          document.getElementById("filterPickerIcon").innerHTML = getTargetSvg(def.canonical, 22);
+          document.getElementById("filterPickerLabel").textContent = val;
+          document.getElementById("filterPickerCat").textContent = CAT_LABELS[def.cat] || def.cat;
+        }
+        filterMenu.querySelectorAll(".picker-row").forEach(r => r.classList.toggle("active", r.dataset.val === val));
         renderTargetList();
+      }
+
+      filterMenu.innerHTML =
+        `<button class="picker-row active" data-val="all" type="button"><span class="picker-row-name">Усі цілі</span><span class="picker-row-cat">ВСІ</span></button>` +
+        `<button class="picker-row" data-val="none" type="button"><span class="picker-row-name">Нічого не показувати</span><span class="picker-row-cat">0</span></button>` +
+        TARGET_NAMES.map(name => {
+          const def = resolveTargetDef(name);
+          return `
+            <button class="picker-row" data-val="${escapeHtml(name)}" type="button">
+              <span class="picker-row-icon">${getTargetSvg(def.canonical, 22)}</span>
+              <span class="picker-row-name">${escapeHtml(name)}</span>
+              <span class="picker-row-cat">${CAT_LABELS[def.cat] || def.cat}</span>
+            </button>
+          `;
+        }).join("");
+
+      filterMenu.querySelectorAll(".picker-row").forEach(row => {
+        row.addEventListener("click", () => {
+          updateFilterTrigger(row.dataset.val);
+          filterPicker.classList.remove("open");
+        });
+      });
+
+      filterTrigger.addEventListener("click", () => filterPicker.classList.toggle("open"));
+      document.addEventListener("click", (e) => {
+        if (!filterPicker.contains(e.target)) filterPicker.classList.remove("open");
       });
 
       const picker = document.getElementById("typePicker");
@@ -3262,14 +3304,13 @@
     function setBaseLayer(layerKey) {
       state.baseLayer = layerKey;
       const vis = {
-        dark: ["lyr-dark-base", "lyr-dark-ref"],
-        streets: ["lyr-streets"],
+        radar: ["lyr-radar-base", "lyr-radar-labels"],
         sat: ["lyr-sat"],
         topo: ["lyr-topo"]
       };
-      ["lyr-dark-base", "lyr-dark-ref", "lyr-streets", "lyr-sat", "lyr-topo"].forEach(id => {
+      ["lyr-radar-base", "lyr-radar-labels", "lyr-sat", "lyr-topo"].forEach(id => {
         if (map.getLayer(id)) {
-          map.setLayoutProperty(id, "visibility", (vis[layerKey] || vis.dark).includes(id) ? "visible" : "none");
+          map.setLayoutProperty(id, "visibility", (vis[layerKey] || vis.radar).includes(id) ? "visible" : "none");
         }
       });
       document.querySelectorAll("[data-layer]").forEach(btn => {
@@ -3366,7 +3407,10 @@
 
       const brgInput = document.getElementById("bearingInput");
       brgInput.addEventListener("input", () => {
-        document.getElementById("bearingLabel").textContent = `${brgInput.value}° ${compassName(Number(brgInput.value))}`;
+        const v = Number(brgInput.value);
+        document.getElementById("bearingLabel").textContent = v < 0
+          ? "Не задано"
+          : `${v}° ${compassName(v)}`;
       });
 
       document.getElementById("pickStartBtn").addEventListener("click", () => {
@@ -3426,6 +3470,7 @@
           msgEl.textContent = "Оберіть локацію або вкажіть координати.";
           return;
         }
+        const brgVal = Number(document.getElementById("bearingInput").value);
         const tObj = buildTargetObject({
           id: Date.now(),
           target_type: state.selectedType,
@@ -3434,12 +3479,10 @@
           location_name: `${lat.toFixed(3)}, ${lon.toFixed(3)}`,
           description: [
             document.getElementById("descInput").value.trim(),
-            document.getElementById("flightModeSelect").value !== "auto"
-              ? `траект=${document.getElementById("flightModeSelect").value}`
-              : "",
+            `траект=${document.getElementById("flightModeSelect").value}`,
             (document.getElementById("destLatInput").value && document.getElementById("destLonInput").value)
               ? `цель=${document.getElementById("destLatInput").value},${document.getElementById("destLonInput").value}`
-              : `курс=${document.getElementById("bearingInput").value}`,
+              : (brgVal >= 0 ? `курс=${brgVal}` : ""),
             `вис=${document.getElementById("altInput").value}`,
             `скор=${document.getElementById("speedInput").value}`
           ].filter(Boolean).join(" | ")
