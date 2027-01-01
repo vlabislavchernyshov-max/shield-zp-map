@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Щит Запоріжжя — 2D Моніторинг</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Щит Запоріжжя — Моніторинг</title>
   <link
     rel="stylesheet"
     href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
@@ -11,8 +11,8 @@
   <style>
     :root {
       --bg-void: #050a14;
-      --bg-glass: rgba(8, 13, 24, 0.84);
-      --bg-glass-strong: rgba(7, 11, 20, 0.94);
+      --bg-glass: rgba(8, 13, 24, 0.86);
+      --bg-glass-strong: rgba(7, 11, 20, 0.95);
       --bg-card: rgba(17, 24, 39, 0.72);
       --bg-row: rgba(18, 22, 30, 0.96);
       --border-frost: rgba(56, 189, 248, 0.24);
@@ -33,9 +33,12 @@
       --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
-    html, body {
+    html,
+    body {
       margin: 0;
       padding: 0;
       width: 100%;
@@ -45,6 +48,7 @@
       color: var(--text);
       font-family: var(--sans);
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     #map {
@@ -52,11 +56,14 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      touch-action: none;
       background: radial-gradient(circle at 50% 45%, #0c1b33 0%, #050912 75%);
     }
 
     #map.pick-mode,
-    #map.pick-mode canvas {
+    #map.pick-mode canvas,
+    #map.ruler-mode,
+    #map.ruler-mode canvas {
       cursor: crosshair !important;
     }
 
@@ -69,8 +76,13 @@
       pointer-events: none;
     }
 
-    #overlayCanvas { z-index: 120; }
-    #snowCanvas { z-index: 125; }
+    #overlayCanvas {
+      z-index: 120;
+    }
+
+    #snowCanvas {
+      z-index: 125;
+    }
 
     #targetsOverlay {
       position: fixed;
@@ -81,9 +93,17 @@
     }
 
     @keyframes flameFlicker {
-      0%, 100% { transform: scaleY(0.92); opacity: 0.92; }
-      50% { transform: scaleY(1.22); opacity: 1; }
+      0%,
+      100% {
+        transform: scaleY(0.92);
+        opacity: 0.92;
+      }
+      50% {
+        transform: scaleY(1.22);
+        opacity: 1;
+      }
     }
+
     .fx-flame {
       transform-box: fill-box;
       transform-origin: center top;
@@ -91,8 +111,15 @@
     }
 
     @keyframes pulseDot {
-      0%, 100% { transform: scale(0.9); opacity: 0.7; }
-      50% { transform: scale(1.25); opacity: 1; }
+      0%,
+      100% {
+        transform: scale(0.9);
+        opacity: 0.7;
+      }
+      50% {
+        transform: scale(1.25);
+        opacity: 1;
+      }
     }
 
     .hud-corners {
@@ -101,6 +128,7 @@
       pointer-events: none;
       z-index: 135;
     }
+
     .hud-corners span {
       position: absolute;
       width: 18px;
@@ -108,10 +136,34 @@
       border-color: rgba(56, 189, 248, 0.34);
       border-style: solid;
     }
-    .hud-corners .tl { top: 0; left: 0; border-width: 2px 0 0 2px; border-radius: 3px 0 0 0; }
-    .hud-corners .tr { top: 0; right: 0; border-width: 2px 2px 0 0; border-radius: 0 3px 0 0; }
-    .hud-corners .bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-radius: 0 0 0 3px; }
-    .hud-corners .br { bottom: 0; right: 0; border-width: 0 2px 2px 0; border-radius: 0 0 3px 0; }
+
+    .hud-corners .tl {
+      top: 0;
+      left: 0;
+      border-width: 2px 0 0 2px;
+      border-radius: 3px 0 0 0;
+    }
+
+    .hud-corners .tr {
+      top: 0;
+      right: 0;
+      border-width: 2px 2px 0 0;
+      border-radius: 0 3px 0 0;
+    }
+
+    .hud-corners .bl {
+      bottom: 0;
+      left: 0;
+      border-width: 0 0 2px 2px;
+      border-radius: 0 0 0 3px;
+    }
+
+    .hud-corners .br {
+      bottom: 0;
+      right: 0;
+      border-width: 0 2px 2px 0;
+      border-radius: 0 0 3px 0;
+    }
 
     .topbar {
       position: fixed;
@@ -144,6 +196,7 @@
       align-items: flex-start;
       pointer-events: none;
     }
+
     .garland::before {
       content: "";
       position: absolute;
@@ -151,8 +204,16 @@
       left: 0;
       right: 0;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(245, 197, 66, 0.42), rgba(56, 189, 248, 0.42), rgba(245, 197, 66, 0.42), transparent);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(245, 197, 66, 0.42),
+        rgba(56, 189, 248, 0.42),
+        rgba(245, 197, 66, 0.42),
+        transparent
+      );
     }
+
     .bulb {
       width: 4px;
       height: 4px;
@@ -160,14 +221,37 @@
       margin-top: 1px;
       animation: twinkle 2.8s ease-in-out infinite;
     }
-    .bulb.g { background: #f5c542; box-shadow: 0 0 7px 1px rgba(245, 197, 66, 0.85); }
-    .bulb.c { background: #38bdf8; box-shadow: 0 0 7px 1px rgba(56, 189, 248, 0.85); }
-    .bulb.w { background: #e0f2fe; box-shadow: 0 0 6px 1px rgba(224, 242, 254, 0.85); }
-    .bulb.r { background: #ff5c5c; box-shadow: 0 0 6px 1px rgba(255, 92, 92, 0.78); }
+
+    .bulb.g {
+      background: #f5c542;
+      box-shadow: 0 0 7px 1px rgba(245, 197, 66, 0.85);
+    }
+
+    .bulb.c {
+      background: #38bdf8;
+      box-shadow: 0 0 7px 1px rgba(56, 189, 248, 0.85);
+    }
+
+    .bulb.w {
+      background: #e0f2fe;
+      box-shadow: 0 0 6px 1px rgba(224, 242, 254, 0.85);
+    }
+
+    .bulb.r {
+      background: #ff5c5c;
+      box-shadow: 0 0 6px 1px rgba(255, 92, 92, 0.78);
+    }
 
     @keyframes twinkle {
-      0%, 100% { opacity: 0.42; transform: scale(0.85); }
-      50% { opacity: 1; transform: scale(1.22); }
+      0%,
+      100% {
+        opacity: 0.42;
+        transform: scale(0.85);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.22);
+      }
     }
 
     .brand-group {
@@ -176,17 +260,20 @@
       gap: 10px;
       min-width: 0;
     }
+
     .shield-logo {
       width: 34px;
       height: 36px;
       flex-shrink: 0;
       filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
     }
+
     .brand-text {
       display: flex;
       flex-direction: column;
       line-height: 1.15;
     }
+
     .brand-title {
       display: flex;
       align-items: center;
@@ -197,16 +284,7 @@
       color: var(--ice);
       white-space: nowrap;
     }
-    .ny-badge {
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      color: var(--gold);
-      background: rgba(245, 197, 66, 0.14);
-      border: 1px solid rgba(245, 197, 66, 0.42);
-    }
+
     .brand-sub {
       font-size: 10.5px;
       color: var(--muted);
@@ -216,6 +294,7 @@
       gap: 6px;
       margin-top: 2px;
     }
+
     .api-dot {
       width: 7px;
       height: 7px;
@@ -224,14 +303,18 @@
       box-shadow: 0 0 7px var(--red);
       display: inline-block;
     }
-    .api-dot.ok { background: var(--green); box-shadow: 0 0 7px var(--green); }
-    .api-dot.demo { background: var(--gold); box-shadow: 0 0 7px var(--gold); }
+
+    .api-dot.ok {
+      background: var(--green);
+      box-shadow: 0 0 7px var(--green);
+    }
 
     .kpi-strip {
       display: flex;
       align-items: center;
       gap: 6px;
     }
+
     .kpi-pill {
       display: flex;
       align-items: center;
@@ -243,18 +326,38 @@
       font-size: 11px;
       white-space: nowrap;
     }
+
     .kpi-pill .num {
       font-family: var(--mono);
       font-weight: 700;
       font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
-    .kpi-pill .lbl { color: var(--muted); font-size: 10px; }
-    .kpi-pill.alert { border-color: rgba(239, 68, 68, 0.45); }
-    .kpi-pill.alert .num { color: #ff6b63; }
-    .kpi-pill.uav .num { color: #fca5a5; }
-    .kpi-pill.air .num { color: #93c5fd; }
-    .kpi-pill.msl .num { color: #fdba74; }
+
+    .kpi-pill .lbl {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .kpi-pill.alert {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .kpi-pill.alert .num {
+      color: #ff6b63;
+    }
+
+    .kpi-pill.uav .num {
+      color: #fca5a5;
+    }
+
+    .kpi-pill.air .num {
+      color: #93c5fd;
+    }
+
+    .kpi-pill.msl .num {
+      color: #fdba74;
+    }
 
     .top-actions {
       display: flex;
@@ -262,6 +365,7 @@
       gap: 6px;
       flex-shrink: 0;
     }
+
     .clock-pill {
       font-family: var(--mono);
       font-variant-numeric: tabular-nums;
@@ -292,44 +396,41 @@
       justify-content: center;
       gap: 4px;
     }
+
     .btn:hover {
       background: rgba(40, 52, 72, 0.94);
       border-color: rgba(56, 189, 248, 0.45);
     }
+
     .btn.active {
       background: rgba(56, 189, 248, 0.16);
       border-color: var(--frost);
       color: var(--ice);
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
     }
-    .btn.gold {
-      border-color: rgba(245, 197, 66, 0.38);
-      color: #fde68a;
-    }
-    .btn.gold.active {
-      background: rgba(245, 197, 66, 0.18);
-      border-color: var(--gold);
-      color: #fff3c4;
-      box-shadow: 0 0 12px rgba(245, 197, 66, 0.22);
-    }
+
     .btn.danger {
       background: linear-gradient(135deg, #dc2626, #b91c1c);
       border-color: rgba(248, 113, 113, 0.72);
       color: #fff;
       font-weight: 700;
     }
+
     .btn.danger:hover {
       background: linear-gradient(135deg, #ef4444, #dc2626);
       box-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
     }
-    .btn.icon-btn { padding: 5px 8px; }
+
+    .btn.icon-btn {
+      padding: 5px 8px;
+    }
 
     .side-panel {
       position: fixed;
       top: 72px;
       left: 12px;
       z-index: 250;
-      width: 356px;
+      width: 360px;
       max-height: calc(100vh - 118px);
       display: flex;
       flex-direction: column;
@@ -342,32 +443,39 @@
       overflow: hidden;
       transition: transform 0.22s ease, opacity 0.22s ease;
     }
+
     .side-panel.collapsed {
-      transform: translateX(-372px);
+      transform: translateX(-380px);
       opacity: 0;
       pointer-events: none;
     }
 
     .tabs-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr 0.85fr;
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       padding: 7px;
       border-bottom: 1px solid var(--border-soft);
       background: rgba(6, 10, 18, 0.72);
     }
+
     .tab-btn {
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
       border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
+      padding: 6px 4px;
+      font-size: 11.2px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
-    .tab-btn:hover { color: var(--ice); }
+
+    .tab-btn:hover {
+      color: var(--ice);
+    }
+
     .tab-btn.active {
       background: rgba(239, 68, 68, 0.14);
       border-color: rgba(239, 68, 68, 0.55);
@@ -382,12 +490,18 @@
       overflow-y: auto;
       user-select: text;
     }
-    .tab-content.active { display: flex; }
+
+    .tab-content.active {
+      display: flex;
+    }
 
     .tab-content::-webkit-scrollbar,
     .target-list::-webkit-scrollbar,
     .picker-menu::-webkit-scrollbar,
-    .chat-messages::-webkit-scrollbar { width: 5px; }
+    .chat-messages::-webkit-scrollbar {
+      width: 5px;
+    }
+
     .tab-content::-webkit-scrollbar-thumb,
     .target-list::-webkit-scrollbar-thumb,
     .picker-menu::-webkit-scrollbar-thumb,
@@ -396,50 +510,17 @@
       border-radius: 4px;
     }
 
-    .chips-row {
+    .filter-bar {
       display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-    .chip {
-      padding: 3px 8px;
-      font-size: 10.5px;
-      font-weight: 600;
-      border-radius: 999px;
-      background: rgba(15, 21, 32, 0.85);
-      border: 1px solid var(--border-soft);
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .chip:hover { color: var(--ice); border-color: rgba(148, 163, 184, 0.4); }
-    .chip.active {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: var(--border-threat);
-      color: #fee2e2;
-    }
-
-    .list-meta-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
       gap: 6px;
-    }
-    .auto-label {
-      display: inline-flex;
       align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      color: var(--muted);
     }
 
     .target-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: calc(100vh - 305px);
+      max-height: calc(100vh - 280px);
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -455,16 +536,22 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
+
     .target-card:hover {
       border-color: rgba(148, 163, 184, 0.36);
       background: rgba(26, 32, 44, 0.96);
     }
+
     .target-card.selected {
       border-color: #ef4444;
       background: rgba(34, 18, 22, 0.95);
       box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.25), 0 0 14px rgba(239, 68, 68, 0.18);
     }
-    .target-card.expired { opacity: 0.5; }
+
+    .target-card.expired {
+      opacity: 0.5;
+    }
+
     .tc-icon {
       width: 34px;
       height: 34px;
@@ -477,7 +564,12 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
     }
-    .tc-body { flex: 1; min-width: 0; }
+
+    .tc-body {
+      flex: 1;
+      min-width: 0;
+    }
+
     .tc-head {
       display: flex;
       align-items: center;
@@ -486,6 +578,7 @@
       font-size: 12.5px;
       font-weight: 700;
     }
+
     .tc-name-wrap {
       display: inline-flex;
       align-items: center;
@@ -493,6 +586,7 @@
       min-width: 0;
       overflow: hidden;
     }
+
     .status-led {
       width: 6px;
       height: 6px;
@@ -502,17 +596,20 @@
       box-shadow: 0 0 6px #ef4444;
       animation: pulseDot 1.6s ease-in-out infinite;
     }
+
     .status-led.parked {
       background: #64748b;
       box-shadow: none;
       animation: none;
     }
+
     .tc-badges {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       flex-shrink: 0;
     }
+
     .tc-tag {
       font-size: 9px;
       font-family: var(--mono);
@@ -521,16 +618,19 @@
       border: 1px solid;
       text-transform: uppercase;
     }
-    .tc-tag.demo {
-      color: var(--gold);
-      border-color: rgba(245, 197, 66, 0.45);
-      background: rgba(245, 197, 66, 0.12);
-    }
+
     .tc-tag.live {
       color: #86efac;
       border-color: rgba(34, 197, 94, 0.45);
       background: rgba(34, 197, 94, 0.12);
     }
+
+    .tc-tag.local {
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
     .seen-badge {
       font-size: 9px;
       font-family: var(--mono);
@@ -541,6 +641,7 @@
       background: rgba(245, 197, 66, 0.16);
       border: 1px solid rgba(245, 197, 66, 0.5);
     }
+
     .tc-sub {
       font-size: 11px;
       color: var(--muted);
@@ -549,6 +650,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .tc-stats {
       display: flex;
       flex-wrap: wrap;
@@ -559,6 +661,7 @@
       font-family: var(--mono);
       color: #cbd5e1;
     }
+
     .ttl-chip {
       margin-left: auto;
       font-family: var(--mono);
@@ -571,21 +674,25 @@
       border: 1px solid rgba(56, 189, 248, 0.3);
       color: #bae6fd;
     }
+
     .ttl-chip.warn {
       background: rgba(251, 146, 60, 0.18);
       border-color: rgba(251, 146, 60, 0.55);
       color: #fed7aa;
     }
+
     .ttl-chip.expired {
       background: rgba(239, 68, 68, 0.2);
       border-color: rgba(239, 68, 68, 0.55);
       color: #fecaca;
     }
+
     .ttl-chip.none {
       background: rgba(148, 163, 184, 0.1);
       border-color: rgba(148, 163, 184, 0.24);
       color: #94a3b8;
     }
+
     .del-x {
       background: transparent;
       border: none;
@@ -595,7 +702,11 @@
       border-radius: 5px;
       cursor: pointer;
     }
-    .del-x:hover { background: rgba(239, 68, 68, 0.22); color: #fff; }
+
+    .del-x:hover {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fff;
+    }
 
     .empty-msg {
       padding: 14px 10px;
@@ -604,17 +715,18 @@
       color: var(--muted);
       border: 1px dashed rgba(148, 163, 184, 0.28);
       border-radius: 10px;
+      line-height: 1.45;
     }
 
-    /* ЧАТ */
     .chat-box {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      height: calc(100vh - 220px);
-      max-height: 460px;
+      height: calc(100vh - 230px);
+      max-height: 440px;
       min-height: 220px;
     }
+
     .chat-messages {
       flex: 1;
       overflow-y: auto;
@@ -623,6 +735,7 @@
       gap: 6px;
       padding: 4px 2px;
     }
+
     .chat-msg {
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid var(--border-soft);
@@ -632,12 +745,24 @@
       line-height: 1.38;
       word-break: break-word;
     }
+
     .chat-msg.me {
       background: rgba(56, 189, 248, 0.14);
       border-color: rgba(56, 189, 248, 0.35);
       align-self: flex-end;
       max-width: 92%;
     }
+
+    .chat-msg.sys {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .chat-msg.err {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
     .chat-msg-meta {
       display: flex;
       justify-content: space-between;
@@ -647,14 +772,25 @@
       color: var(--muted);
       margin-bottom: 2px;
     }
+
     .chat-form {
       display: flex;
+      gap: 6px;
+    }
+
+    .list-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
       gap: 6px;
     }
 
     .type-picker {
       position: relative;
     }
+
     .picker-trigger {
       width: 100%;
       display: flex;
@@ -672,10 +808,12 @@
       font-family: var(--sans);
       box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.16);
     }
+
     .picker-trigger:hover {
       background: #1a1f28;
       border-color: #ef4444;
     }
+
     .picker-trigger-icon {
       width: 28px;
       height: 28px;
@@ -684,6 +822,7 @@
       justify-content: center;
       flex-shrink: 0;
     }
+
     .picker-trigger-label {
       flex: 1;
       text-align: left;
@@ -691,6 +830,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .picker-trigger-cat {
       font-size: 9.5px;
       font-family: var(--mono);
@@ -698,12 +838,16 @@
       text-transform: uppercase;
       letter-spacing: 0.4px;
     }
+
     .picker-chevron {
       font-size: 11px;
       color: var(--muted);
       transition: transform 0.16s ease;
     }
-    .type-picker.open .picker-chevron { transform: rotate(180deg); }
+
+    .type-picker.open .picker-chevron {
+      transform: rotate(180deg);
+    }
 
     .picker-menu {
       position: absolute;
@@ -723,7 +867,10 @@
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
       backdrop-filter: blur(12px);
     }
-    .type-picker.open .picker-menu { display: flex; }
+
+    .type-picker.open .picker-menu {
+      display: flex;
+    }
 
     .picker-row {
       width: 100%;
@@ -742,15 +889,18 @@
       font-family: var(--sans);
       text-align: left;
     }
+
     .picker-row:hover {
       background: #1d222c;
       border-color: rgba(148, 163, 184, 0.3);
     }
+
     .picker-row.active {
       border-color: #ef4444;
       background: #1d1519;
       box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.24);
     }
+
     .picker-row-icon {
       width: 26px;
       height: 26px;
@@ -759,7 +909,11 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .picker-row-name { flex: 1; }
+
+    .picker-row-name {
+      flex: 1;
+    }
+
     .picker-row-cat {
       font-size: 9px;
       font-family: var(--mono);
@@ -767,8 +921,18 @@
       text-transform: uppercase;
     }
 
-    .form-row { display: flex; flex-direction: column; gap: 4px; }
-    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
     .field-lbl {
       font-size: 10px;
       text-transform: uppercase;
@@ -779,7 +943,9 @@
       align-items: center;
       justify-content: space-between;
     }
-    input, select {
+
+    input,
+    select {
       width: 100%;
       background: rgba(14, 18, 26, 0.94);
       color: var(--text);
@@ -790,10 +956,13 @@
       outline: none;
       font-family: var(--sans);
     }
-    input:focus, select:focus {
+
+    input:focus,
+    select:focus {
       border-color: rgba(239, 68, 68, 0.65);
       box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.14);
     }
+
     input[type="range"] {
       padding: 0;
       height: 6px;
@@ -801,12 +970,16 @@
       background: rgba(148, 163, 184, 0.22);
       border: none;
     }
+
     .form-msg {
       font-size: 11px;
       min-height: 15px;
       color: #fca5a5;
     }
-    .form-msg.ok { color: #86efac; }
+
+    .form-msg.ok {
+      color: #86efac;
+    }
 
     .telemetry-card {
       position: fixed;
@@ -826,13 +999,18 @@
       gap: 9px;
       user-select: text;
     }
-    .telemetry-card.open { display: flex; }
+
+    .telemetry-card.open {
+      display: flex;
+    }
+
     .tel-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
+
     .tel-title {
       display: flex;
       align-items: center;
@@ -841,6 +1019,7 @@
       font-size: 13.5px;
       min-width: 0;
     }
+
     .tel-icon-box {
       width: 38px;
       height: 38px;
@@ -852,23 +1031,27 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       flex-shrink: 0;
     }
+
     .tel-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
     }
+
     .tel-cell {
       background: rgba(18, 24, 36, 0.8);
       border: 1px solid var(--border-soft);
       border-radius: 8px;
       padding: 6px 8px;
     }
+
     .tel-cell .k {
       font-size: 9.2px;
       text-transform: uppercase;
       color: var(--muted);
       letter-spacing: 0.45px;
     }
+
     .tel-cell .v {
       font-family: var(--mono);
       font-size: 12px;
@@ -877,10 +1060,23 @@
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
-    .tel-cell .v.gold { color: #fde68a; }
-    .tel-cell .v.warn { color: #fdba74; }
-    .tel-cell .v.expired { color: #fca5a5; }
-    .tel-cell .v.wide { font-size: 11.2px; }
+
+    .tel-cell .v.gold {
+      color: #fde68a;
+    }
+
+    .tel-cell .v.warn {
+      color: #fdba74;
+    }
+
+    .tel-cell .v.expired {
+      color: #fca5a5;
+    }
+
+    .tel-cell .v.wide {
+      font-size: 11.2px;
+    }
+
     .tel-desc {
       font-size: 11.5px;
       color: #cbd5e1;
@@ -891,6 +1087,7 @@
       border: 1px solid var(--border-soft);
       word-break: break-word;
     }
+
     .tel-actions {
       display: flex;
       gap: 6px;
@@ -907,6 +1104,7 @@
       gap: 6px;
       pointer-events: none;
     }
+
     .toast-item {
       pointer-events: auto;
       display: flex;
@@ -923,9 +1121,16 @@
       backdrop-filter: blur(12px);
       animation: toastIn 0.22s ease;
     }
+
     @keyframes toastIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .right-dock {
@@ -938,6 +1143,7 @@
       align-items: flex-end;
       gap: 8px;
     }
+
     .dock-card {
       background: var(--bg-glass);
       border: 1px solid var(--border-frost);
@@ -950,6 +1156,7 @@
       flex-direction: column;
       gap: 5px;
     }
+
     .dock-row {
       display: flex;
       align-items: center;
@@ -971,6 +1178,7 @@
       color: rgba(203, 213, 225, 0.85);
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
+
     .hud-chip {
       background: rgba(6, 12, 24, 0.72);
       border: 1px solid rgba(56, 189, 248, 0.22);
@@ -993,8 +1201,15 @@
       will-change: transform;
       z-index: 10;
     }
-    .air-target:hover { z-index: 40; }
-    .air-target.selected { z-index: 50; }
+
+    .air-target:hover {
+      z-index: 40;
+    }
+
+    .air-target.selected {
+      z-index: 50;
+    }
+
     .air-icon-wrap {
       width: 40px;
       height: 40px;
@@ -1005,10 +1220,12 @@
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 8px var(--t-glow, rgba(255, 59, 48, 0.45)));
       transition: filter 0.15s;
     }
+
     .air-target:hover .air-icon-wrap,
     .air-target.selected .air-icon-wrap {
       filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 14px var(--t-color, #ff3b30)) drop-shadow(0 0 3px rgba(255, 255, 255, 0.85));
     }
+
     .air-label {
       position: absolute;
       top: -19px;
@@ -1028,6 +1245,7 @@
       align-items: center;
       gap: 4px;
     }
+
     .air-label .seen-tag {
       font-family: var(--mono);
       font-size: 9px;
@@ -1039,12 +1257,14 @@
       padding: 0 3px;
       display: none;
     }
+
     .air-label .alt-tag {
       font-family: var(--mono);
       font-size: 9px;
       color: #bae6fd;
       font-weight: 600;
     }
+
     .air-label .fall-tag {
       font-family: var(--mono);
       font-size: 9px;
@@ -1058,6 +1278,7 @@
       letter-spacing: 0.2px;
       animation: pulseDot 1.1s ease-in-out infinite;
     }
+
     .air-target.falling .air-label {
       border-color: rgba(248, 113, 113, 0.9);
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
@@ -1068,15 +1289,30 @@
       color: rgba(148, 163, 184, 0.7) !important;
       font-size: 9px !important;
     }
-    .maplibregl-ctrl-attrib a { color: rgba(125, 211, 252, 0.75) !important; }
+
+    .maplibregl-ctrl-attrib a {
+      color: rgba(125, 211, 252, 0.75) !important;
+    }
 
     @media (max-width: 960px) {
-      .kpi-strip { display: none; }
+      .kpi-strip {
+        display: none;
+      }
     }
+
     @media (max-width: 600px) {
-      .side-panel { width: calc(100vw - 24px); max-height: 56vh; }
-      .telemetry-card { width: calc(100vw - 24px); top: auto; bottom: 86px; }
-      .clock-pill { display: none; }
+      .side-panel {
+        width: calc(100vw - 24px);
+        max-height: 58vh;
+      }
+      .telemetry-card {
+        width: calc(100vw - 24px);
+        top: auto;
+        bottom: 86px;
+      }
+      .clock-pill {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -1158,8 +1394,10 @@
   <canvas id="snowCanvas"></canvas>
 
   <div class="hud-corners">
-    <span class="tl"></span><span class="tr"></span>
-    <span class="bl"></span><span class="br"></span>
+    <span class="tl"></span>
+    <span class="tr"></span>
+    <span class="bl"></span>
+    <span class="br"></span>
   </div>
 
   <header class="topbar">
@@ -1179,80 +1417,95 @@
             <stop offset="100%" stop-color="#f5c542" />
           </linearGradient>
         </defs>
-        <path d="M20 4 L35 10 V22.5 C35 31.8 28.4 37.8 20 41.2 C11.6 37.8 5 31.8 5 22.5 V10 Z"
-              fill="url(#shieldGrad)" stroke="url(#rimGrad)" stroke-width="2" />
-        <path d="M20 8.5 L31 13 V22 C31 28.8 26.2 33.4 20 36.2 C13.8 33.4 9 28.8 9 22 V13 Z"
-              fill="none" stroke="rgba(56,189,248,0.28)" stroke-width="1" />
-        <path d="M12.5 24 Q20 15.5 27.5 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M15.2 27.2 Q20 21.6 24.8 27.2" fill="none" stroke="#ff5252" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M20 0.5 L21.2 3.2 L24 4.2 L21.2 5.2 L20 8 L18.8 5.2 L16 4.2 L18.8 3.2 Z"
-              fill="#f5c542" />
-        <text x="20" y="32.2" text-anchor="middle" fill="#e0f2fe"
-              font-family="ui-monospace,Consolas,monospace" font-size="7.6" font-weight="800" letter-spacing="0.6">ZP</text>
+        <path
+          d="M20 4 L35 10 V22.5 C35 31.8 28.4 37.8 20 41.2 C11.6 37.8 5 31.8 5 22.5 V10 Z"
+          fill="url(#shieldGrad)"
+          stroke="url(#rimGrad)"
+          stroke-width="2"
+        />
+        <path
+          d="M20 8.5 L31 13 V22 C31 28.8 26.2 33.4 20 36.2 C13.8 33.4 9 28.8 9 22 V13 Z"
+          fill="none"
+          stroke="rgba(56,189,248,0.28)"
+          stroke-width="1"
+        />
+        <path d="M12.5 24 Q20 15.5 27.5 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M15.2 27.2 Q20 21.6 24.8 27.2" fill="none" stroke="#ff5252" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M20 0.5 L21.2 3.2 L24 4.2 L21.2 5.2 L20 8 L18.8 5.2 L16 4.2 L18.8 3.2 Z" fill="#f5c542" />
+        <text
+          x="20"
+          y="32.2"
+          text-anchor="middle"
+          fill="#e0f2fe"
+          font-family="ui-monospace,Consolas,monospace"
+          font-size="7.6"
+          font-weight="800"
+          letter-spacing="0.6"
+        >ZP</text>
       </svg>
       <div class="brand-text">
         <div class="brand-title">
           <span>ЩИТ ЗАПОРІЖЖЯ</span>
-          <span class="ny-badge">❄ 2027 · 2D</span>
         </div>
         <div class="brand-sub">
           <span id="apiDot" class="api-dot"></span>
-          <span id="apiStatus">Подключение к API...</span>
+          <span id="apiStatus">Підключення...</span>
         </div>
       </div>
     </div>
 
     <div class="kpi-strip">
-      <div class="kpi-pill alert"><span class="num" id="kpiTotal">0</span><span class="lbl">ВСЕГО</span></div>
-      <div class="kpi-pill uav"><span class="num" id="kpiUav">0</span><span class="lbl">БпЛА</span></div>
-      <div class="kpi-pill air"><span class="num" id="kpiAir">0</span><span class="lbl">АВИА</span></div>
-      <div class="kpi-pill msl"><span class="num" id="kpiMsl">0</span><span class="lbl">РАК/КАБ</span></div>
+      <div class="kpi-pill alert">
+        <span class="num" id="kpiTotal">0</span>
+        <span class="lbl">УСЬОГО</span>
+      </div>
+      <div class="kpi-pill uav">
+        <span class="num" id="kpiUav">0</span>
+        <span class="lbl">БпЛА</span>
+      </div>
+      <div class="kpi-pill air">
+        <span class="num" id="kpiAir">0</span>
+        <span class="lbl">АВІА</span>
+      </div>
+      <div class="kpi-pill msl">
+        <span class="num" id="kpiMsl">0</span>
+        <span class="lbl">РАК/КАБ</span>
+      </div>
     </div>
 
     <div class="top-actions">
       <span id="clockPill" class="clock-pill">--:--:--</span>
-      <button id="demoBtn" class="btn gold" type="button" title="Включить/выключить демонстрацию">Демо</button>
-      <button id="snowBtn" class="btn active icon-btn" type="button" title="Новогодний снег">❄</button>
-      <button id="soundBtn" class="btn icon-btn" type="button" title="Звуковой пинг при новых целях">🔇</button>
+      <button id="snowBtn" class="btn active icon-btn" type="button" title="Сніжок">❄</button>
+      <button id="soundBtn" class="btn icon-btn" type="button" title="Звук">🔇</button>
       <button id="toggleSideBtn" class="btn" type="button">Панель</button>
     </div>
   </header>
 
   <aside class="side-panel" id="sidePanel">
     <div class="tabs-bar">
-      <button class="tab-btn active" data-tab="list" type="button">Цели (<span id="tabCount">0</span>)</button>
-      <button class="tab-btn" data-tab="add" type="button">+ Цель</button>
-      <button class="tab-btn" data-tab="chat" type="button">Чат</button>
+      <button class="tab-btn active" data-tab="list" type="button">Цілі (<span id="tabCount">0</span>)</button>
+      <button class="tab-btn" data-tab="add" type="button">+ Ціль</button>
+      <button class="tab-btn" data-tab="spawn" type="button">Спавн</button>
+      <button class="tab-btn" data-tab="feed" type="button">Стрічка</button>
     </div>
 
     <div class="tab-content active" id="tab-list">
-      <div class="chips-row" id="filterChips">
-        <button class="chip active" data-filter="all" type="button">Все</button>
-        <button class="chip" data-filter="uav" type="button">БпЛА</button>
-        <button class="chip" data-filter="air" type="button">Авиация</button>
-        <button class="chip" data-filter="missile" type="button">Ракеты / КАБ</button>
-        <button class="chip" data-filter="artillery" type="button">РСЗВ / Арт</button>
-      </div>
-
-      <div class="list-meta-row">
-        <label class="auto-label">
-          <input id="autoRefresh" type="checkbox" checked style="width:auto;" />
-          Автоопрос API (5с)
-        </label>
-        <div style="display:flex;gap:5px;">
-          <button id="refreshBtn" class="btn" type="button" style="padding:3px 7px;font-size:10.5px;">↻</button>
-          <button id="clearAllBtn" class="btn" type="button" style="padding:3px 7px;font-size:10.5px;">Очистить</button>
-        </div>
+      <div class="filter-bar">
+        <select id="targetFilterSelect" title="Фільтр за типом цілі">
+          <option value="all">Усі цілі</option>
+          <option value="none">Нічого не показувати</option>
+        </select>
+        <button id="refreshBtn" class="btn" type="button" style="padding:6px 9px;">↻</button>
       </div>
 
       <div class="target-list" id="targetList">
-        <div class="empty-msg">Загрузка данных...</div>
+        <div class="empty-msg">Завантаження даних...</div>
       </div>
     </div>
 
     <form class="tab-content" id="tab-add">
       <div class="form-row">
-        <label class="field-lbl">Тип цели (18 тактических иконок)</label>
+        <label class="field-lbl">Тип цілі (18 тактичних іконок)</label>
         <div class="type-picker" id="typePicker">
           <button class="picker-trigger" id="pickerTrigger" type="button">
             <span class="picker-trigger-icon" id="pickerTriggerIcon"></span>
@@ -1266,45 +1519,45 @@
 
       <div class="form-row">
         <label class="field-lbl">
-          <span>Точка старта / локация</span>
-          <button id="pickStartBtn" class="btn" type="button" style="padding:2px 7px;font-size:10px;">На карте</button>
+          <span>Точка старту / локація</span>
+          <button id="pickStartBtn" class="btn" type="button" style="padding:2px 7px;font-size:10px;">На карті</button>
         </label>
-        <input id="locationSearch" type="text" placeholder="Поиск села, района или города..." autocomplete="off" />
+        <input id="locationSearch" type="text" placeholder="Пошук: ГЕС, Річпорт, Вантовий, БШ..." autocomplete="off" />
         <select id="locationSelect">
-          <option value="">— Выбрать из radar_db —</option>
+          <option value="">— Обрати локацію —</option>
         </select>
         <div class="form-grid-2">
           <input id="latInput" type="number" step="any" placeholder="Широта (47.83)" />
-          <input id="lonInput" type="number" step="any" placeholder="Долгота (35.14)" />
+          <input id="lonInput" type="number" step="any" placeholder="Довгота (35.14)" />
         </div>
       </div>
 
       <div class="form-row">
-        <label class="field-lbl">Траектория полёта</label>
+        <label class="field-lbl">Траєкторія польоту</label>
         <select id="flightModeSelect">
-          <option value="auto">Авто (по типу цели)</option>
-          <option value="curve">Дуга / манёвр</option>
-          <option value="ballistic">Баллистическая / пикирование</option>
-          <option value="zigzag">Зигзаг / уклонение</option>
-          <option value="orbit">Барражирование (круг)</option>
-          <option value="straight">Прямой курс</option>
+          <option value="auto">Авто (за типом цілі)</option>
+          <option value="curve">Дуга / маневр</option>
+          <option value="ballistic">Балістична / пікірування</option>
+          <option value="zigzag">Зигзаг / ухилення</option>
+          <option value="orbit">Баражування (коло)</option>
+          <option value="straight">Прямий курс</option>
         </select>
       </div>
 
       <div class="form-row">
         <label class="field-lbl">
-          <span>Куда летит (необязательно)</span>
-          <button id="pickDestBtn" class="btn" type="button" style="padding:2px 7px;font-size:10px;">Финиш на карте</button>
+          <span>Куди летить (необов'язково)</span>
+          <button id="pickDestBtn" class="btn" type="button" style="padding:2px 7px;font-size:10px;">Фініш на карті</button>
         </label>
         <div class="form-grid-2">
-          <input id="destLatInput" type="number" step="any" placeholder="Шир. финиша" />
-          <input id="destLonInput" type="number" step="any" placeholder="Долг. финиша" />
+          <input id="destLatInput" type="number" step="any" placeholder="Шир. фінішу" />
+          <input id="destLonInput" type="number" step="any" placeholder="Довг. фінішу" />
         </div>
       </div>
 
       <div class="form-row">
         <label class="field-lbl">
-          <span>Курс (если нет финиша)</span>
+          <span>Курс (якщо немає фінішу)</span>
           <span id="bearingLabel" style="font-family:var(--mono);color:#7dd3fc;">315° ПН-ЗХ</span>
         </label>
         <input id="bearingInput" type="range" min="0" max="359" value="315" />
@@ -1312,44 +1565,47 @@
 
       <div class="form-grid-2">
         <div class="form-row">
-          <label class="field-lbl">Высота (м)</label>
+          <label class="field-lbl">Висота (м)</label>
           <input id="altInput" type="number" min="0" max="50000" step="50" value="1100" />
         </div>
         <div class="form-row">
-          <label class="field-lbl">Скорость (км/ч)</label>
+          <label class="field-lbl">Швидкість (км/год)</label>
           <input id="speedInput" type="number" min="20" max="10000" step="10" value="185" />
         </div>
       </div>
 
       <div class="form-row">
-        <label class="field-lbl">Описание / примечание</label>
-        <input id="descInput" placeholder="Напр.: заходит со стороны Токмака" />
+        <label class="field-lbl">Опис / примітка</label>
+        <input id="descInput" placeholder="Напр.: заходить з боку Токмака" />
       </div>
 
-      <div class="form-grid-2">
-        <input id="channelInput" placeholder="Источник" value="manual" />
-        <select id="statusSelect">
-          <option value="active">active</option>
-          <option value="tracking">tracking</option>
-          <option value="archived">archived</option>
-        </select>
-      </div>
-
-      <button class="btn danger" type="submit">Запустить на карту</button>
+      <button class="btn danger" type="submit">Запустити на карту</button>
       <div class="form-msg" id="formMsg"></div>
     </form>
 
-    <div class="tab-content" id="tab-chat">
+    <div class="tab-content" id="tab-spawn">
       <div class="chat-box">
         <div class="list-meta-row">
-          <span>Локальный чат / заметки</span>
-          <button id="chatClearBtn" class="btn" type="button" style="padding:2px 7px;font-size:10px;">Очистить</button>
+          <span>Спавн цілей текстом</span>
+          <button id="spawnClearBtn" class="btn" type="button" style="padding:2px 7px;font-size:10px;">Очистити</button>
         </div>
-        <div class="chat-messages" id="chatMessages"></div>
-        <form class="chat-form" id="chatForm">
-          <input id="chatInput" type="text" placeholder="Написать сообщение..." autocomplete="off" />
-          <button class="btn danger" type="submit">Отпр.</button>
+        <div class="chat-messages" id="spawnMessages"></div>
+        <form class="chat-form" id="spawnForm">
+          <input id="spawnInput" type="text" placeholder="Напр.: шахед на Малий" autocomplete="off" />
+          <button class="btn danger" type="submit">Спавн</button>
         </form>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-feed">
+      <div class="chat-box">
+        <div class="list-meta-row">
+          <span>Останні повідомлення (стрічка)</span>
+          <button id="feedRefreshBtn" class="btn" type="button" style="padding:2px 7px;font-size:10px;">↻</button>
+        </div>
+        <div class="chat-messages" id="feedMessages">
+          <div class="empty-msg">Очікування повідомлень...</div>
+        </div>
       </div>
     </div>
   </aside>
@@ -1366,20 +1622,44 @@
       <button class="del-x" id="telCloseBtn" type="button">✕</button>
     </div>
     <div class="tel-grid">
-      <div class="tel-cell"><div class="k">Высота</div><div class="v" id="telAlt">—</div></div>
-      <div class="tel-cell"><div class="k">Скорость</div><div class="v" id="telSpeed">—</div></div>
-      <div class="tel-cell"><div class="k">Курс</div><div class="v" id="telCourse">—</div></div>
-      <div class="tel-cell"><div class="k">Траектория</div><div class="v wide" id="telMode">—</div></div>
-      <div class="tel-cell"><div class="k">Диагональ (путь)</div><div class="v wide" id="telDiag">—</div></div>
-      <div class="tel-cell"><div class="k">До Запорожья</div><div class="v wide" id="telEta">—</div></div>
-      <div class="tel-cell"><div class="k">Подтверждений</div><div class="v gold" id="telSeen">—</div></div>
-      <div class="tel-cell"><div class="k">До пропадания</div><div class="v" id="telTtl">—</div></div>
+      <div class="tel-cell">
+        <div class="k">Висота</div>
+        <div class="v" id="telAlt">—</div>
+      </div>
+      <div class="tel-cell">
+        <div class="k">Швидкість</div>
+        <div class="v" id="telSpeed">—</div>
+      </div>
+      <div class="tel-cell">
+        <div class="k">Курс</div>
+        <div class="v" id="telCourse">—</div>
+      </div>
+      <div class="tel-cell">
+        <div class="k">Траєкторія</div>
+        <div class="v wide" id="telMode">—</div>
+      </div>
+      <div class="tel-cell">
+        <div class="k">Діагональ (шлях)</div>
+        <div class="v wide" id="telDiag">—</div>
+      </div>
+      <div class="tel-cell">
+        <div class="k">До Запоріжжя</div>
+        <div class="v wide" id="telEta">—</div>
+      </div>
+      <div class="tel-cell">
+        <div class="k">Підтверджень</div>
+        <div class="v gold" id="telSeen">—</div>
+      </div>
+      <div class="tel-cell">
+        <div class="k">До зникнення</div>
+        <div class="v" id="telTtl">—</div>
+      </div>
     </div>
     <div class="tel-desc" id="telDesc">—</div>
     <div class="tel-actions">
-      <button class="btn" id="telReplayBtn" type="button" title="Запустить пролёт заново">↻ Повтор</button>
-      <button class="btn active" id="telFollowBtn" type="button" style="flex:1;">Следить</button>
-      <button class="btn danger" id="telDeleteBtn" type="button">Удалить</button>
+      <button class="btn" id="telReplayBtn" type="button" title="Запустити проліт заново">↻ Повтор</button>
+      <button class="btn active" id="telFollowBtn" type="button" style="flex:1;">Стежити</button>
+      <button class="btn danger" id="telDeleteBtn" type="button">Видалити</button>
     </div>
   </section>
 
@@ -1389,21 +1669,16 @@
     <div class="dock-card">
       <div class="dock-row">
         <button class="btn" data-layer="dark" type="button">Щит</button>
-        <button class="btn" data-layer="streets" type="button">Улицы</button>
-        <button class="btn" data-layer="sat" type="button">Спутник</button>
-        <button class="btn" data-layer="topo" type="button">Рельеф</button>
-      </div>
-      <div class="dock-row" style="justify-content:flex-end;">
-        <button class="btn active" id="toggleRingsBtn" type="button">Кольца</button>
-        <button class="btn active" id="toggleLocsBtn" type="button">Точки</button>
-        <button class="btn active" id="toggleTrailsBtn" type="button">Траектории</button>
+        <button class="btn" data-layer="streets" type="button">Вулиці</button>
+        <button class="btn" data-layer="sat" type="button">Супутник</button>
+        <button class="btn" data-layer="topo" type="button">Рельєф</button>
       </div>
     </div>
 
     <div class="dock-card">
       <div class="dock-row">
-        <button class="btn" id="overviewBtn" type="button">Огляд</button>
-        <button class="btn" id="fitAllBtn" type="button" title="Показать все активные цели">Все</button>
+        <button class="btn" id="rulerBtn" type="button" title="Виміряти відстань">📏 Лінійка</button>
+        <button class="btn" id="toggle3dBtn" type="button">3D</button>
         <button class="btn" id="zoomInBtn" type="button">+</button>
         <button class="btn" id="zoomOutBtn" type="button">−</button>
       </div>
@@ -1412,16 +1687,15 @@
 
   <div class="bottom-hud">
     <div class="hud-chip" id="cursorCoords">LAT 47.8388 · LON 35.1396</div>
-    <div class="hud-chip" id="camStats">2D · Z 8.4</div>
+    <div class="hud-chip" id="camStats">2D · Z 10.6</div>
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script>
     const API_BASE = "https://shield-zp-api.onrender.com";
     const ZP_CENTER = { lat: 47.8388, lon: 35.1396 };
-    const LOOP_DEMO_TARGETS = true;
-    const SETTINGS_KEY = "shield_zp_settings_v2";
-    const CHAT_KEY = "shield_zp_chat_v1";
+    const SETTINGS_KEY = "shield_zp_settings_v4";
+    const SPAWN_CHAT_KEY = "shield_zp_spawn_chat_v1";
 
     function loadSettings() {
       try {
@@ -1433,19 +1707,41 @@
 
     function saveSettings() {
       try {
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-          baseLayer: state.baseLayer,
-          showRings: state.showRings,
-          showLocs: state.showLocs,
-          showTrails: state.showTrails,
-          snowEnabled: state.snowEnabled,
-          soundEnabled: state.soundEnabled,
-          demoEnabled: state.demoEnabled
-        }));
+        localStorage.setItem(
+          SETTINGS_KEY,
+          JSON.stringify({
+            baseLayer: state.baseLayer,
+            is3d: state.is3d,
+            snowEnabled: state.snowEnabled,
+            soundEnabled: state.soundEnabled
+          })
+        );
       } catch (_) {}
     }
 
     const saved = loadSettings();
+
+    const BUILTIN_LOCATIONS = [
+      { id: "zp-metal", name: "Метал (пр. Металургів)", kind: "landmark", rank: 95, lat: 47.8573, lon: 35.1066, aliases: ["метал", "металург", "металлург", "проспект металургів"] },
+      { id: "zp-bsh", name: "БШ (Бульвар Шевченка)", kind: "landmark", rank: 95, lat: 47.8482, lon: 35.1180, aliases: ["бш", "бульвар шевченка", "шевченка"] },
+      { id: "zp-zavody", name: "Заводи (Запоріжсталь)", kind: "landmark", rank: 94, lat: 47.8935, lon: 35.1585, aliases: ["заводи", "заводы", "запоріжсталь", "заводський", "завод"] },
+      { id: "zp-skvortsova", name: "Скворцова", kind: "suburb", rank: 90, lat: 47.8825, lon: 35.1255, aliases: ["скворцова", "сквартсова", "скварцова"] },
+      { id: "zp-vantovyi", name: "Вантовий міст", kind: "bridge", rank: 96, lat: 47.8535, lon: 35.0912, aliases: ["вантовий", "вантовый", "вант"] },
+      { id: "zp-arkovyi", name: "Арковий міст", kind: "bridge", rank: 96, lat: 47.8615, lon: 35.0762, aliases: ["арковий", "арковый", "арка"] },
+      { id: "zp-preobr1", name: "Преображенського 1", kind: "bridge", rank: 95, lat: 47.8427, lon: 35.0942, aliases: ["преображенський 1", "преображенского 1", "преображенський1", "преобр 1"] },
+      { id: "zp-preobr2", name: "Преображенського 2", kind: "bridge", rank: 95, lat: 47.8328, lon: 35.0752, aliases: ["преображенський 2", "преображенского 2", "преображенський2", "преобр 2"] },
+      { id: "zp-ges", name: "ДніпроГЕС (ГЕС)", kind: "dam", rank: 98, lat: 47.8692, lon: 35.0867, aliases: ["гес", "гэс", "дніпрогес", "днепрогэс"] },
+      { id: "zp-richport", name: "Річпорт", kind: "landmark", rank: 96, lat: 47.8588, lon: 35.0946, aliases: ["річпорт", "ричпорт", "речпорт"] },
+      { id: "zp-malyi", name: "Малий ринок", kind: "landmark", rank: 93, lat: 47.8295, lon: 35.1585, aliases: ["малий", "малый", "малий ринок", "малый рынок"] },
+      { id: "zp-kosmos", name: "Космос", kind: "suburb", rank: 90, lat: 47.7850, lon: 35.1970, aliases: ["космос", "комунарський"] },
+      { id: "zp-pisky", name: "Піски (Південний)", kind: "suburb", rank: 90, lat: 47.7685, lon: 35.1715, aliases: ["піски", "пески", "південний", "южный"] },
+      { id: "zp-baburka", name: "Бабурка (Хортицький)", kind: "suburb", rank: 92, lat: 47.8280, lon: 35.0360, aliases: ["бабурка", "хортицький"] },
+      { id: "zp-osypok", name: "Осипенківський", kind: "suburb", rank: 89, lat: 47.8820, lon: 35.0480, aliases: ["осипок", "осипенківський", "осипенковский"] },
+      { id: "zp-borod", name: "Бородінський", kind: "suburb", rank: 89, lat: 47.8875, lon: 35.0805, aliases: ["бородінський", "бородинский", "бородок"] },
+      { id: "zp-khortytsia", name: "о. Хортиця", kind: "landmark", rank: 92, lat: 47.8330, lon: 35.0950, aliases: ["хортиця", "хортица"] },
+      { id: "zp-vokzal", name: "Запоріжжя-1", kind: "station", rank: 90, lat: 47.7985, lon: 35.1820, aliases: ["вокзал", "запоріжжя-1", "зп1", "зп-1"] },
+      { id: "zp-center", name: "Запоріжжя (Центр)", kind: "city", rank: 100, lat: 47.8388, lon: 35.1396, aliases: ["запоріжжя", "запорожье", "центр", "зп"] }
+    ];
 
     const CAT_LABELS = {
       uav: "БпЛА",
@@ -1457,7 +1753,7 @@
     const TARGET_DEFS = {
       "Шахед": {
         cat: "uav", color: "#ef4444", glow: "rgba(239,68,68,0.45)", alt: 1100, speed: 185, mode: "zigzag",
-        aliases: ["shahed", "шахед", "геран", "geran", "бпла шахед"]
+        aliases: ["shahed", "шахед", "шахет", "геран", "geran", "бпла шахед"]
       },
       "Реактивний БпЛА": {
         cat: "uav", color: "#f97316", glow: "rgba(249,115,22,0.5)", alt: 2400, speed: 520, mode: "curve",
@@ -1532,13 +1828,25 @@
     const TARGET_NAMES = Object.keys(TARGET_DEFS);
 
     const KIND_RANK = {
-      city: 100, dam: 90, landmark: 85, suburb: 75, town: 70,
-      quarter: 65, station: 55, village: 40, neighbourhood: 35, hamlet: 20, place: 30
+      city: 100,
+      dam: 98,
+      bridge: 96,
+      landmark: 94,
+      suburb: 88,
+      town: 72,
+      quarter: 65,
+      station: 60,
+      village: 42,
+      neighbourhood: 35,
+      hamlet: 20,
+      place: 30
     };
 
     function resolveTargetDef(rawType) {
       const s = String(rawType || "").trim();
-      if (TARGET_DEFS[s]) return { canonical: s, ...TARGET_DEFS[s] };
+      if (TARGET_DEFS[s]) {
+        return { canonical: s, ...TARGET_DEFS[s] };
+      }
       const low = s.toLowerCase();
       for (const [name, def] of Object.entries(TARGET_DEFS)) {
         if (low === name.toLowerCase() || def.aliases.some(a => low.includes(a))) {
@@ -1774,175 +2082,139 @@
       garlandEl.appendChild(b);
     }
 
-    function createGeodesicCircle(lon, lat, radiusKm, steps = 96) {
-      const coords = [];
-      const latRad = (lat * Math.PI) / 180;
-      const dLat = radiusKm / 111.32;
-      const dLon = radiusKm / (111.32 * Math.cos(latRad));
-      for (let i = 0; i <= steps; i++) {
-        const a = (i / steps) * Math.PI * 2;
-        coords.push([lon + Math.cos(a) * dLon, lat + Math.sin(a) * dLat]);
-      }
-      return {
-        type: "Feature",
-        properties: { radiusKm },
-        geometry: { type: "LineString", coordinates: coords }
-      };
-    }
-
-    const RANGE_RINGS_KM = [25, 50, 100];
-    const ringsGeoJSON = {
-      type: "FeatureCollection",
-      features: RANGE_RINGS_KM.map(r => createGeodesicCircle(ZP_CENTER.lon, ZP_CENTER.lat, r))
-    };
-
     const mapStyle = {
       version: 8,
       sources: {
         esriDarkBase: {
           type: "raster",
           tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
-          tileSize: 256, maxzoom: 16,
+          tileSize: 256,
+          maxzoom: 16,
           attribution: "Tiles &copy; Esri"
         },
         esriDarkRef: {
           type: "raster",
           tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"],
-          tileSize: 256, maxzoom: 16
+          tileSize: 256,
+          maxzoom: 16
         },
         esriStreets: {
           type: "raster",
           tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"],
-          tileSize: 256, maxzoom: 18,
+          tileSize: 256,
+          maxzoom: 18,
           attribution: "Tiles &copy; Esri"
         },
         esriSat: {
           type: "raster",
           tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
-          tileSize: 256, maxzoom: 18,
+          tileSize: 256,
+          maxzoom: 18,
           attribution: "Tiles &copy; Esri"
         },
         esriTopo: {
           type: "raster",
           tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"],
-          tileSize: 256, maxzoom: 18,
+          tileSize: 256,
+          maxzoom: 18,
           attribution: "Tiles &copy; Esri"
-        },
-        rings: { type: "geojson", data: ringsGeoJSON },
-        locations: {
-          type: "geojson",
-          data: { type: "FeatureCollection", features: [] }
         }
       },
       layers: [
-        { id: "bg", type: "background", paint: { "background-color": "#050c19" } },
         {
-          id: "lyr-dark-base", type: "raster", source: "esriDarkBase",
+          id: "bg",
+          type: "background",
+          paint: { "background-color": "#050c19" }
+        },
+        {
+          id: "lyr-dark-base",
+          type: "raster",
+          source: "esriDarkBase",
           layout: { visibility: "visible" },
-          paint: { "raster-opacity": 0.9, "raster-brightness-max": 0.86, "raster-contrast": 0.2 }
-        },
-        {
-          id: "lyr-dark-ref", type: "raster", source: "esriDarkRef",
-          layout: { visibility: "visible" },
-          paint: { "raster-opacity": 0.92 }
-        },
-        {
-          id: "lyr-streets", type: "raster", source: "esriStreets",
-          layout: { visibility: "none" },
-          paint: { "raster-brightness-max": 0.72, "raster-contrast": 0.18, "raster-saturation": -0.25 }
-        },
-        {
-          id: "lyr-sat", type: "raster", source: "esriSat",
-          layout: { visibility: "none" },
-          paint: { "raster-brightness-max": 0.82, "raster-contrast": 0.12 }
-        },
-        {
-          id: "lyr-topo", type: "raster", source: "esriTopo",
-          layout: { visibility: "none" },
-          paint: { "raster-brightness-max": 0.76, "raster-contrast": 0.15 }
-        },
-        {
-          id: "rings-glow", type: "line", source: "rings",
-          paint: { "line-color": "#38bdf8", "line-width": 4, "line-opacity": 0.11 }
-        },
-        {
-          id: "rings-core", type: "line", source: "rings",
           paint: {
-            "line-color": ["match", ["get", "radiusKm"], 25, "#f5c542", 50, "#38bdf8", "#60a5fa"],
-            "line-width": 1.25,
-            "line-opacity": 0.56,
-            "line-dasharray": [4, 3]
+            "raster-opacity": 0.9,
+            "raster-brightness-max": 0.86,
+            "raster-contrast": 0.22
           }
         },
         {
-          id: "locs-dots", type: "circle", source: "locations",
+          id: "lyr-dark-ref",
+          type: "raster",
+          source: "esriDarkRef",
           layout: { visibility: "visible" },
+          paint: { "raster-opacity": 0.9 }
+        },
+        {
+          id: "lyr-streets",
+          type: "raster",
+          source: "esriStreets",
+          layout: { visibility: "none" },
           paint: {
-            "circle-radius": [
-              "interpolate", ["linear"], ["zoom"],
-              6, ["match", ["get", "kind"], "city", 3.4, "town", 2.4, "dam", 2.6, "landmark", 2.6, "suburb", 2.0, 1.1],
-              10, ["match", ["get", "kind"], "city", 5.0, "town", 3.6, "dam", 3.8, "landmark", 3.8, "suburb", 3.1, 2.0],
-              13, ["match", ["get", "kind"], "city", 6.2, "town", 4.6, "dam", 4.8, "landmark", 4.8, "suburb", 4.0, 2.8]
-            ],
-            "circle-color": [
-              "match", ["get", "kind"],
-              "city", "#f5c542",
-              "dam", "#38bdf8",
-              "landmark", "#38bdf8",
-              "town", "#7dd3fc",
-              "suburb", "#93c5fd",
-              "quarter", "#93c5fd",
-              "station", "#a5b4fc",
-              "#64748b"
-            ],
-            "circle-opacity": [
-              "interpolate", ["linear"], ["zoom"],
-              6, ["match", ["get", "kind"], "city", 0.9, "town", 0.72, "suburb", 0.52, 0.22],
-              9.5, ["match", ["get", "kind"], "city", 0.95, "town", 0.85, "suburb", 0.75, 0.5],
-              12, 0.86
-            ],
-            "circle-stroke-width": 0.6,
-            "circle-stroke-color": "rgba(5, 12, 25, 0.88)"
+            "raster-brightness-max": 0.78,
+            "raster-contrast": 0.16,
+            "raster-saturation": -0.15
+          }
+        },
+        {
+          id: "lyr-sat",
+          type: "raster",
+          source: "esriSat",
+          layout: { visibility: "none" },
+          paint: {
+            "raster-brightness-max": 0.84,
+            "raster-contrast": 0.14
+          }
+        },
+        {
+          id: "lyr-topo",
+          type: "raster",
+          source: "esriTopo",
+          layout: { visibility: "none" },
+          paint: {
+            "raster-brightness-max": 0.84,
+            "raster-contrast": 0.22,
+            "raster-saturation": 0.1
           }
         }
       ]
     };
 
+    const isInitial3d = Boolean(saved.is3d);
     const map = new maplibregl.Map({
       container: "map",
       style: mapStyle,
-      center: [35.38, 47.48],
-      zoom: 8.4,
-      pitch: 0,
+      center: [35.14, 47.82],
+      zoom: 10.6,
+      pitch: isInitial3d ? 42 : 0,
       bearing: 0,
-      maxPitch: 0,
+      maxPitch: 60,
       minZoom: 5.5,
       maxZoom: 17.5,
-      dragRotate: false,
-      pitchWithRotate: false,
-      touchPitch: false,
+      dragRotate: isInitial3d,
+      pitchWithRotate: isInitial3d,
+      touchPitch: isInitial3d,
       antialias: true
     });
-    map.touchZoomRotate.disableRotation();
+    if (!isInitial3d) {
+      map.touchZoomRotate.disableRotation();
+    }
 
     const state = {
       mapLoaded: false,
-      locations: [],
+      locations: [...BUILTIN_LOCATIONS],
       liveTargets: [],
-      demoTargets: [],
+      localTargets: [],
       baseLayer: saved.baseLayer || "dark",
-      demoEnabled: Boolean(saved.demoEnabled),
-      userDisabledDemo: saved.demoEnabled === false,
+      is3d: isInitial3d,
       filter: "all",
       selectedType: "Шахед",
       selectedId: null,
       followId: null,
-      showRings: saved.showRings !== undefined ? Boolean(saved.showRings) : true,
-      showLocs: saved.showLocs !== undefined ? Boolean(saved.showLocs) : true,
-      showTrails: saved.showTrails !== undefined ? Boolean(saved.showTrails) : true,
       snowEnabled: saved.snowEnabled !== undefined ? Boolean(saved.snowEnabled) : true,
       soundEnabled: Boolean(saved.soundEnabled),
       pickMode: null,
+      rulerMode: false,
+      rulerPoints: [],
       knownLiveIds: new Set(),
       firstLoadDone: false,
       flightProgress: new Map(),
@@ -1974,8 +2246,10 @@
 
     function escapeHtml(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
 
@@ -1987,12 +2261,12 @@
 
     function modeLabel(mode) {
       return {
-        straight: "Прямая",
+        straight: "Пряма",
         curve: "Дуга",
-        ballistic: "Баллистика",
-        glide: "Планир. сброс",
+        ballistic: "Балістика",
+        glide: "Плануючий",
         zigzag: "Зигзаг",
-        orbit: "Барражир."
+        orbit: "Баражування"
       }[mode] || mode;
     }
 
@@ -2013,8 +2287,8 @@
       const dist = distanceKm(curLat, curLon, ZP_CENTER.lat, ZP_CENTER.lon);
       if (dist < 3.5) return "< 3 км (ЗП)";
       const dStr = `${Math.round(dist)} км`;
-      if (tObj.mode === "orbit") return `${dStr} · кружит`;
-      if (tObj.arrived) return `${dStr} · на месте`;
+      if (tObj.mode === "orbit") return `${dStr} · кружляє`;
+      if (tObj.arrived) return `${dStr} · на місці`;
 
       const rad = (tObj.bearing * Math.PI) / 180;
       const mvX = Math.sin(rad);
@@ -2026,13 +2300,13 @@
 
       if (dot > 0.25 && tObj.speed > 15) {
         const min = (dist / tObj.speed) * 60;
-        if (min < 1) return `${dStr} · <1 мин`;
-        if (min < 60) return `${dStr} · ~${Math.round(min)} мин`;
+        if (min < 1) return `${dStr} · <1 хв`;
+        if (min < 60) return `${dStr} · ~${Math.round(min)} хв`;
         const h = Math.floor(min / 60);
         const m = Math.round(min % 60);
-        return `${dStr} · ~${h}ч ${m}м`;
+        return `${dStr} · ~${h}г ${m}хв`;
       }
-      return `${dStr} · курс вбок/от`;
+      return `${dStr} · курс вбік/від`;
     }
 
     function getRouteKey(tObj) {
@@ -2073,16 +2347,26 @@
       return { text: `${mm}:${ss}`, cls: diffSec <= 120 ? "warn" : "" };
     }
 
-    function project2D(lon, lat) {
+    function projectPt(lon, lat, altM = 0) {
       const g = map.project([lon, lat]);
-      return { x: g.x, y: g.y, gx: g.x, gy: g.y, lift: 0 };
+      if (!state.is3d || altM <= 0) {
+        return { x: g.x, y: g.y };
+      }
+      const lift = Math.min(altM / 120, 42);
+      return { x: g.x, y: g.y - lift };
     }
 
     function parseMetaFromText(text, def) {
       const raw = String(text || "");
       const meta = {
-        cleanDesc: raw, bearing: null, alt: def.alt, speed: def.speed,
-        mode: def.mode, curve: 0.28, dest: null, isFalling: false
+        cleanDesc: raw,
+        bearing: null,
+        alt: def.alt,
+        speed: def.speed,
+        mode: def.mode,
+        curve: 0.28,
+        dest: null,
+        isFalling: false
       };
       if (/(падає|падает|падіння|падение|збито|сбит|пікірує|пикирует|знижується|снижается|приліт|прилет)/i.test(raw)) {
         meta.isFalling = true;
@@ -2090,7 +2374,7 @@
 
       const mB = raw.match(/курс\s*[:=]\s*(\d{1,3})/i);
       if (mB) meta.bearing = Number(mB[1]) % 360;
-      const mA = raw.match(/выс\s*[:=]\s*(\d+)/i);
+      const mA = raw.match(/ви?с\s*[:=]\s*(\d+)/i);
       if (mA) meta.alt = Number(mA[1]);
       const mS = raw.match(/скор\s*[:=]\s*(\d+)/i);
       if (mS) meta.speed = Number(mS[1]);
@@ -2116,38 +2400,34 @@
       meta.cleanDesc = raw
         .split("|")
         .map(s => s.trim())
-        .filter(s => s && !/^(курс|выс|скор|траект|крив|цель)\s*[:=]/i.test(s))
+        .filter(s => s && !/^(курс|выс|вис|скор|траект|крив|цель)\s*[:=]/i.test(s))
         .join(" · ");
 
       return meta;
     }
 
-    function buildTargetObject(raw, isDemo = false) {
+    function buildTargetObject(raw, isLocal = false) {
       const def = resolveTargetDef(raw.target_type);
       const lat = raw.lat ?? (raw.geometry?.coordinates?.[1]);
       const lon = raw.lon ?? (raw.geometry?.coordinates?.[0]);
       if (typeof lat !== "number" || typeof lon !== "number") return null;
 
-      const parsed = isDemo ? {
-        cleanDesc: raw.description || "",
-        bearing: raw.bearing ?? 0,
-        alt: raw.alt ?? def.alt,
-        speed: raw.speed ?? def.speed,
-        mode: raw.mode || def.mode,
-        curve: raw.curve ?? 0.3,
-        dest: raw.destLat != null ? { lat: raw.destLat, lon: raw.destLon } : null
-      } : parseMetaFromText(raw.description, def);
-
+      const parsed = parseMetaFromText(raw.description, def);
       let mode = parsed.mode;
       if (!["straight", "curve", "ballistic", "glide", "zigzag", "orbit"].includes(mode)) {
         mode = def.mode;
       }
 
-      let startLat = lat, startLon = lon, endLat = lat, endLon = lon;
+      let startLat = lat;
+      let startLon = lon;
+      let endLat = lat;
+      let endLon = lon;
       let bearing = parsed.bearing;
 
       if (mode === "orbit") {
-        endLat = lat; endLon = lon; bearing = bearing ?? 0;
+        endLat = lat;
+        endLon = lon;
+        bearing = bearing ?? 0;
       } else if (parsed.dest) {
         endLat = parsed.dest.lat;
         endLon = parsed.dest.lon;
@@ -2162,13 +2442,13 @@
             ? ((Math.atan2(dLon, dLat) * 180) / Math.PI + 360) % 360
             : 315;
         }
-        const legKm = mode === "ballistic" ? 42 : mode === "glide" ? 30 : def.cat === "air" ? 55 : 28;
+        const legKm = mode === "ballistic" ? 42 : mode === "glide" ? 30 : def.cat === "air" ? 55 : 22;
         const dest = offsetLatLon(startLat, startLon, bearing, legKm);
         endLat = dest.lat;
         endLon = dest.lon;
       }
 
-      const routeLenKm = Math.max(distanceKm(startLat, startLon, endLat, endLon), 8);
+      const routeLenKm = Math.max(distanceKm(startLat, startLon, endLat, endLon), 5);
       const cycleSec = mode === "orbit"
         ? 18
         : mode === "ballistic"
@@ -2177,9 +2457,11 @@
             ? 9.5
             : Math.min(Math.max((routeLenKm / Math.max(parsed.speed, 90)) * 3600 * 0.045, 11), 24);
 
-      const idKey = isDemo ? `demo-${raw.id}` : `live-${raw.id}`;
+      const idKey = isLocal ? `local-${raw.id}` : `live-${raw.id}`;
       let hash = 0;
-      for (let i = 0; i < idKey.length; i++) hash = (hash * 31 + idKey.charCodeAt(i)) % 997;
+      for (let i = 0; i < idKey.length; i++) {
+        hash = (hash * 31 + idKey.charCodeAt(i)) % 997;
+      }
 
       const seenCount = Math.max(1, Number(raw.seen_count) || 1);
       const expiresMs = raw.expires_at ? parseApiTimestamp(raw.expires_at) : null;
@@ -2187,27 +2469,30 @@
       return {
         uid: idKey,
         rawId: raw.id,
-        isDemo,
+        isLocal,
         name: raw.target_type,
         canonical: def.canonical,
         cat: def.cat,
         color: def.color,
         glow: def.glow,
         locationName: raw.location_name || `${lat.toFixed(3)}, ${lon.toFixed(3)}`,
-        description: parsed.cleanDesc || (isDemo ? raw.description : "—"),
+        description: parsed.cleanDesc || "—",
         seenCount,
         expiresMs,
         status: raw.status || "active",
         time: raw.updated_at || raw.created_at || new Date().toISOString(),
-        startLat, startLon, endLat, endLon,
+        startLat,
+        startLon,
+        endLat,
+        endLon,
         bearing: Math.round(bearing ?? 0),
         alt: parsed.alt,
         speed: parsed.speed,
         mode,
         curve: parsed.curve,
-        orbitRadiusKm: raw.orbitRadiusKm ?? (def.canonical === "FPV-дрон" ? 3.5 : 6.2),
-        waves: raw.waves ?? 2.2,
-        cycleSec: raw.cycleSec ?? cycleSec,
+        orbitRadiusKm: def.canonical === "FPV-дрон" ? 3.5 : 5.2,
+        waves: 2.2,
+        cycleSec,
         phase: hash / 997,
         arrived: false,
         isFalling: Boolean(parsed.isFalling || raw.status === "falling" || raw.status === "down"),
@@ -2296,77 +2581,15 @@
       };
     }
 
-    function createDemoTargets() {
-      return [
-        {
-          id: 1, target_type: "Су-34", location_name: "Мелітополь → Пришиб",
-          lat: 46.8489, lon: 35.3653, destLat: 47.265, destLon: 35.325,
-          mode: "curve", curve: -0.38, alt: 9200, speed: 980, cycleSec: 16,
-          seen_count: 3, description: "Заход со стороны Мелитополя, отворот после пуска КАБ"
-        },
-        {
-          id: 2, target_type: "КАБ", location_name: "Пришиб",
-          lat: 47.255, lon: 35.322, destLat: 47.5667, destLon: 35.7833,
-          mode: "glide", curve: 0.12, alt: 6800, speed: 700, cycleSec: 10.5,
-          seen_count: 2, description: "Планирующая авиабомба в направлении Оріхова"
-        },
-        {
-          id: 3, target_type: "Шахед", location_name: "Токмак",
-          lat: 47.2514, lon: 35.7061, destLat: 47.8388, destLon: 35.1396,
-          mode: "zigzag", curve: 0.35, waves: 2.5, alt: 1150, speed: 185, cycleSec: 21,
-          seen_count: 4, description: "Курс на Запоріжжя, манёвр обхода"
-        },
-        {
-          id: 4, target_type: "Реактивний БпЛА", location_name: "Василівка",
-          lat: 47.4367, lon: 35.2800, destLat: 47.89, destLon: 35.06,
-          mode: "curve", curve: 0.42, alt: 2500, speed: 520, cycleSec: 14,
-          seen_count: 1, description: "Скоростная цель с западным охватом"
-        },
-        {
-          id: 5, target_type: "Балістика", location_name: "Бердянський напрям",
-          lat: 46.7597, lon: 36.7986, destLat: 47.78, destLon: 35.22,
-          mode: "ballistic", alt: 28000, speed: 5200, cycleSec: 8.5,
-          seen_count: 2, description: "Высотная баллистическая дуга (демо)"
-        },
-        {
-          id: 6, target_type: "Ракета", location_name: "Гуляйполе",
-          lat: 47.6610, lon: 36.2650, destLat: 47.85, destLon: 35.18,
-          mode: "curve", curve: -0.34, alt: 290, speed: 860, cycleSec: 12.5,
-          seen_count: 1, description: "Низковысотная дуга, малый профиль"
-        },
-        {
-          id: 7, target_type: "Розвідувальний БпЛА", location_name: "Запоріжжя (передмістя)",
-          lat: 47.765, lon: 35.207,
-          mode: "orbit", orbitRadiusKm: 7.5, alt: 3400, speed: 115, cycleSec: 19,
-          seen_count: 2, description: "Барражирование на высоте 3.4 км"
-        },
-        {
-          id: 8, target_type: "РСЗВ", location_name: "Кам'янське",
-          lat: 47.54, lon: 35.36, destLat: 47.75, destLon: 35.30,
-          mode: "ballistic", alt: 5100, speed: 1650, cycleSec: 6.5,
-          seen_count: 1, description: "Реактивный залп по короткой дуге"
-        },
-        {
-          id: 9, target_type: "Ланцет", location_name: "Степногірськ",
-          lat: 47.586, lon: 35.362,
-          mode: "orbit", orbitRadiusKm: 4.5, alt: 650, speed: 130, cycleSec: 15,
-          seen_count: 1, description: "Кружение в районе передовой"
-        }
-      ].map(item => buildTargetObject(item, true)).filter(Boolean);
-    }
-
-    state.demoTargets = createDemoTargets();
-
     function getAllTargetsUnfiltered() {
-      return state.demoEnabled
-        ? [...state.liveTargets, ...state.demoTargets]
-        : [...state.liveTargets];
+      return [...state.localTargets, ...state.liveTargets];
     }
 
     function getActiveTargets() {
+      if (state.filter === "none") return [];
       const merged = getAllTargetsUnfiltered();
       if (state.filter === "all") return merged;
-      return merged.filter(t => t.cat === state.filter);
+      return merged.filter(t => t.canonical === state.filter);
     }
 
     let audioCtx = null;
@@ -2398,7 +2621,7 @@
         <span style="display:flex;align-items:center;">${getTargetSvg(tObj.canonical, 24)}</span>
         <div>
           <div style="font-weight:700;color:#fca5a5;">${escapeHtml(tObj.name)}</div>
-          <div style="font-size:10.5px;color:#cbd5e1;">${escapeHtml(tObj.locationName)} · ${tObj.distToZpStart} км от ЗП</div>
+          <div style="font-size:10.5px;color:#cbd5e1;">${escapeHtml(tObj.locationName)} · ${tObj.distToZpStart} км від ЗП</div>
         </div>
       `;
       el.addEventListener("click", () => {
@@ -2430,7 +2653,10 @@
         f.w += dtSec * 1.1;
         f.y += f.vy * dtSec * 46;
         f.x += (f.vx + Math.sin(f.w) * 0.28) * dtSec * 36;
-        if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+        if (f.y > h + 6) {
+          f.y = -6;
+          f.x = Math.random() * w;
+        }
         if (f.x > w + 6) f.x = -6;
         if (f.x < -6) f.x = w + 6;
         sCtx.beginPath();
@@ -2440,48 +2666,28 @@
       }
     }
 
-    function syncLocationsSource() {
-      if (!state.mapLoaded) return;
-      const src = map.getSource("locations");
-      if (!src) return;
-      src.setData({
-        type: "FeatureCollection",
-        features: state.locations.map(loc => ({
-          type: "Feature",
-          properties: { name: loc.name, kind: loc.kind, rank: loc.rank },
-          geometry: { type: "Point", coordinates: [loc.lon, loc.lat] }
-        }))
-      });
-    }
-
     function drawLocationLabels(w, h) {
-      if (!state.showLocs || state.locations.length === 0) return;
       const zoom = map.getZoom();
+      if (zoom < 9.2) return;
 
-      let minRank = 75, maxLabels = 40;
-      if (zoom >= 11.4) { minRank = 0; maxLabels = 110; }
-      else if (zoom >= 10.2) { minRank = 35; maxLabels = 85; }
-      else if (zoom >= 9.0) { minRank = 55; maxLabels = 65; }
-      else if (zoom >= 7.8) { minRank = 65; maxLabels = 45; }
-
+      const minRank = zoom >= 11.4 ? 0 : zoom >= 10.4 ? 60 : 85;
       const boxes = [];
-      let drawn = 0;
       ctx.textAlign = "center";
       ctx.textBaseline = "bottom";
       ctx.lineJoin = "round";
 
-      for (let i = 0; i < state.locations.length; i++) {
-        const loc = state.locations[i];
-        if (loc.rank < minRank) break;
-
+      for (const loc of state.locations) {
+        if ((loc.rank || 30) < minRank) continue;
         const p = map.project([loc.lon, loc.lat]);
         if (p.x < 10 || p.x > w - 10 || p.y < 60 || p.y > h - 25) continue;
 
-        const isMajor = loc.rank >= 70;
-        const estW = loc.name.length * (isMajor ? 6.4 : 5.6) + 10;
-        const estH = isMajor ? 15 : 13;
-        const x0 = p.x - estW / 2, y0 = p.y - 6 - estH;
-        const x1 = x0 + estW, y1 = y0 + estH;
+        const isMajor = (loc.rank || 30) >= 85;
+        const estW = loc.name.length * 6.2 + 12;
+        const estH = 15;
+        const x0 = p.x - estW / 2;
+        const y0 = p.y - 7 - estH;
+        const x1 = x0 + estW;
+        const y1 = y0 + estH;
 
         let collides = false;
         for (let j = 0; j < boxes.length; j++) {
@@ -2494,34 +2700,67 @@
         if (collides) continue;
 
         boxes.push([x0, y0, x1, y1]);
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isMajor ? 3.2 : 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = loc.kind === "bridge" || loc.kind === "dam" ? "#38bdf8" : "#f5c542";
+        ctx.fill();
+
         ctx.font = isMajor
           ? "700 10.5px system-ui, -apple-system, sans-serif"
           : "600 9.5px system-ui, -apple-system, sans-serif";
         ctx.lineWidth = 3;
         ctx.strokeStyle = "rgba(4, 9, 18, 0.92)";
         ctx.strokeText(loc.name, p.x, p.y - 6);
-        ctx.fillStyle = isMajor ? "rgba(224, 242, 254, 0.92)" : "rgba(203, 213, 225, 0.76)";
+        ctx.fillStyle = isMajor ? "rgba(224, 242, 254, 0.95)" : "rgba(203, 213, 225, 0.85)";
         ctx.fillText(loc.name, p.x, p.y - 6);
-
-        drawn++;
-        if (drawn >= maxLabels) break;
       }
     }
 
-    function drawRangeRingLabels(w, h) {
-      if (!state.showRings) return;
-      ctx.font = "700 10px ui-monospace, Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      for (const km of RANGE_RINGS_KM) {
-        const pt = offsetLatLon(ZP_CENTER.lat, ZP_CENTER.lon, 35, km);
+    function drawRuler() {
+      if (state.rulerPoints.length === 0) return;
+      ctx.save();
+      ctx.strokeStyle = "#f5c542";
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      let totalKm = 0;
+      state.rulerPoints.forEach((pt, idx) => {
         const p = map.project([pt.lon, pt.lat]);
-        if (p.x < 0 || p.x > w || p.y < 0 || p.y > h) continue;
-        ctx.fillStyle = "rgba(5, 10, 20, 0.76)";
-        ctx.fillRect(p.x - 18, p.y - 7, 36, 13);
-        ctx.fillStyle = km === 25 ? "#f5c542" : "#7dd3fc";
-        ctx.fillText(`${km} км`, p.x, p.y);
-      }
+        if (idx === 0) {
+          ctx.moveTo(p.x, p.y);
+        } else {
+          ctx.lineTo(p.x, p.y);
+          totalKm += distanceKm(
+            state.rulerPoints[idx - 1].lat,
+            state.rulerPoints[idx - 1].lon,
+            pt.lat,
+            pt.lon
+          );
+        }
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      state.rulerPoints.forEach((pt, idx) => {
+        const p = map.project([pt.lon, pt.lat]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#f5c542";
+        ctx.fill();
+        ctx.strokeStyle = "#050a14";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        if (idx === state.rulerPoints.length - 1 && state.rulerPoints.length >= 2) {
+          const txt = `${totalKm.toFixed(2)} км`;
+          ctx.font = "700 11px ui-monospace, Consolas, monospace";
+          ctx.fillStyle = "rgba(7, 11, 20, 0.92)";
+          ctx.fillRect(p.x + 8, p.y - 22, txt.length * 7.2 + 12, 18);
+          ctx.fillStyle = "#fde68a";
+          ctx.fillText(txt, p.x + 14, p.y - 9);
+        }
+      });
+      ctx.restore();
     }
 
     function renderFrame(nowMs) {
@@ -2529,23 +2768,14 @@
       const h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
 
-      drawRangeRingLabels(w, h);
       drawLocationLabels(w, h);
+      drawRuler();
 
       const allUnfiltered = getAllTargetsUnfiltered();
       const allAliveIds = new Set(allUnfiltered.map(x => x.uid));
       const active = getActiveTargets();
       const aliveIds = new Set();
       const tNowSec = nowMs / 1000;
-
-      const zp = map.project([ZP_CENTER.lon, ZP_CENTER.lat]);
-      const zpPulse = (Math.sin(tNowSec * 2.4) + 1) / 2;
-      ctx.beginPath();
-      ctx.arc(zp.x, zp.y, 6 + zpPulse * 14, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(56, 189, 248, ${0.42 - zpPulse * 0.3})`;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
       let followPos = null;
 
       for (const tObj of active) {
@@ -2553,15 +2783,14 @@
 
         const routeKey = getRouteKey(tObj);
         let flight = state.flightProgress.get(tObj.uid);
-        const useLoop = tObj.mode === "orbit" || (tObj.isDemo && LOOP_DEMO_TARGETS && !flight?.forceOnce);
-
-        let t;
+        let t = 0;
         let arrived = false;
-        if (useLoop) {
+
+        if (tObj.mode === "orbit") {
           t = ((tNowSec / tObj.cycleSec) + tObj.phase) % 1;
         } else {
           if (!flight || flight.key !== routeKey) {
-            flight = { key: routeKey, startedAtMs: nowMs, forceOnce: false };
+            flight = { key: routeKey, startedAtMs: nowMs };
             state.flightProgress.set(tObj.uid, flight);
           }
           const elapsedSec = Math.max(0, (nowMs - flight.startedAtMs) / 1000);
@@ -2573,47 +2802,41 @@
             t = easeOutDecel(rawProgress);
           }
         }
-        const prevArrived = tObj.arrived;
         tObj.arrived = arrived;
-        if (prevArrived !== arrived) {
-          const led = document.querySelector(`[data-led-uid="${tObj.uid}"]`);
-          if (led) led.classList.toggle("parked", arrived);
-        }
 
         const cur = evaluateRoute(tObj, t);
-        const curP = project2D(cur.lon, cur.lat);
+        const curP = projectPt(cur.lon, cur.lat, cur.alt);
 
         const dtLook = 0.015;
         const lookT = tObj.mode === "orbit" ? (t + dtLook) % 1 : Math.min(1, t + dtLook);
         const backT = tObj.mode === "orbit" ? (t - dtLook + 1) % 1 : Math.max(0, t - dtLook);
         const nextPt = evaluateRoute(tObj, lookT);
         const prevPt = evaluateRoute(tObj, backT);
-        const nextP = project2D(nextPt.lon, nextPt.lat);
-        const prevP = project2D(prevPt.lon, prevPt.lat);
+        const nextP = projectPt(nextPt.lon, nextPt.lat, cur.alt);
+        const prevP = projectPt(prevPt.lon, prevPt.lat, cur.alt);
         const rawAngle = (Math.atan2(nextP.x - prevP.x, -(nextP.y - prevP.y)) * 180) / Math.PI;
         let smAngle = state.smoothAngles.get(tObj.uid);
-        if (smAngle == null) smAngle = rawAngle;
-        else {
+        if (smAngle == null) {
+          smAngle = rawAngle;
+        } else {
           let diff = ((rawAngle - smAngle + 540) % 360) - 180;
           smAngle += diff * 0.25;
         }
         state.smoothAngles.set(tObj.uid, smAngle);
 
-        if (state.showTrails) {
-          const steps = 36;
-          ctx.beginPath();
-          for (let i = 0; i <= steps; i++) {
-            const pt = evaluateRoute(tObj, i / steps);
-            const pp = project2D(pt.lon, pt.lat);
-            if (i === 0) ctx.moveTo(pp.x, pp.y);
-            else ctx.lineTo(pp.x, pp.y);
-          }
-          ctx.strokeStyle = tObj.uid === state.selectedId ? tObj.color : tObj.glow;
-          ctx.lineWidth = tObj.uid === state.selectedId ? 2.4 : 1.4;
-          ctx.setLineDash(tObj.mode === "ballistic" ? [6, 4] : []);
-          ctx.stroke();
-          ctx.setLineDash([]);
+        const steps = 36;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const pt = evaluateRoute(tObj, i / steps);
+          const pp = projectPt(pt.lon, pt.lat, pt.alt);
+          if (i === 0) ctx.moveTo(pp.x, pp.y);
+          else ctx.lineTo(pp.x, pp.y);
         }
+        ctx.strokeStyle = tObj.uid === state.selectedId ? tObj.color : tObj.glow;
+        ctx.lineWidth = tObj.uid === state.selectedId ? 2.4 : 1.6;
+        ctx.setLineDash(tObj.mode === "ballistic" ? [6, 4] : []);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
         let el = targetDomMap.get(tObj.uid);
         if (!el) {
@@ -2646,7 +2869,11 @@
         if (wrap) wrap.style.transform = `rotate(${smAngle.toFixed(1)}deg)`;
 
         const altTag = el.querySelector(".alt-tag");
-        if (altTag) altTag.textContent = cur.alt >= 1000 ? `${(cur.alt / 1000).toFixed(1)}км` : `${Math.round(cur.alt)}м`;
+        if (altTag) {
+          altTag.textContent = cur.alt >= 1000
+            ? `${(cur.alt / 1000).toFixed(1)}км`
+            : `${Math.round(cur.alt)}м`;
+        }
 
         const seenTag = el.querySelector(".seen-tag");
         if (seenTag) {
@@ -2657,6 +2884,7 @@
             seenTag.style.display = "none";
           }
         }
+
         const fallTag = el.querySelector(".fall-tag");
         if (fallTag) fallTag.style.display = tObj.isFalling ? "inline" : "none";
 
@@ -2681,7 +2909,7 @@
         map.jumpTo({ center: [followPos.lon, followPos.lat] });
       }
 
-      document.getElementById("camStats").textContent = `2D · Z ${map.getZoom().toFixed(1)}`;
+      document.getElementById("camStats").textContent = `${state.is3d ? "3D" : "2D"} · Z ${map.getZoom().toFixed(1)}`;
     }
 
     let lastFrameMs = performance.now();
@@ -2693,11 +2921,9 @@
       requestAnimationFrame(loop);
     }
 
-    function setApiStatus(mode, text) {
-      const dot = document.getElementById("apiDot");
-      const label = document.getElementById("apiStatus");
-      dot.className = "api-dot" + (mode === "ok" ? " ok" : mode === "demo" ? " demo" : "");
-      label.textContent = text;
+    function setApiStatus(ok, text) {
+      document.getElementById("apiDot").className = "api-dot" + (ok ? " ok" : "");
+      document.getElementById("apiStatus").textContent = text;
     }
 
     async function fetchLocations() {
@@ -2705,7 +2931,7 @@
         const res = await fetch(`${API_BASE}/locations`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        state.locations = data
+        const remote = data
           .map(row => {
             const coords = row.geometry?.coordinates;
             if (!Array.isArray(coords) || coords.length < 2) return null;
@@ -2717,16 +2943,15 @@
               kind,
               rank: KIND_RANK[kind] || 30,
               lon: Number(coords[0]),
-              lat: Number(coords[1])
+              lat: Number(coords[1]),
+              aliases: [String(row.name || "").toLowerCase()]
             };
           })
-          .filter(Boolean)
-          .sort((a, b) => b.rank - a.rank);
-
-        syncLocationsSource();
+          .filter(Boolean);
+        state.locations = [...BUILTIN_LOCATIONS, ...remote].sort((a, b) => (b.rank || 0) - (a.rank || 0));
         populateLocationSelect("");
-      } catch (err) {
-        console.error("Ошибка загрузки /locations:", err);
+      } catch (_) {
+        populateLocationSelect("");
       }
     }
 
@@ -2734,38 +2959,53 @@
       const sel = document.getElementById("locationSelect");
       const q = String(query || "").trim().toLowerCase();
       const list = q
-        ? state.locations.filter(l => l.name.toLowerCase().includes(q) || l.region.toLowerCase().includes(q))
+        ? state.locations.filter(l => l.name.toLowerCase().includes(q) || (l.aliases || []).some(a => a.includes(q)))
         : state.locations;
-      const limited = list.slice(0, 120);
-      sel.innerHTML = `<option value="">— Выбрать из radar_db (${list.length}) —</option>` +
-        limited.map(l => `<option value="${l.id}">${escapeHtml(l.name)}${l.region ? ` (${escapeHtml(l.region)})` : ""}</option>`).join("");
+      sel.innerHTML = `<option value="">— Обрати локацію (${list.length}) —</option>` +
+        list.slice(0, 140).map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)}</option>`).join("");
     }
 
-    async function fetchTargets(isAuto = false) {
+    function renderFeedChat() {
+      const box = document.getElementById("feedMessages");
+      const list = [...state.liveTargets].sort((a, b) => new Date(b.time) - new Date(a.time));
+      if (list.length === 0) {
+        box.innerHTML = `<div class="empty-msg">Поки немає повідомлень зі стрічки.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(t => `
+        <div class="chat-msg">
+          <div class="chat-msg-meta">
+            <span>${escapeHtml(t.name)}</span>
+            <span>${formatTime(t.time)}</span>
+          </div>
+          <div><b>${escapeHtml(t.locationName)}</b> — ${escapeHtml(t.description)}</div>
+        </div>
+      `).join("");
+    }
+
+    async function fetchTargets() {
       try {
         const res = await fetch(`${API_BASE}/targets`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
         const built = rows.map(r => buildTargetObject(r, false)).filter(Boolean);
-
-        const newLiveIds = new Set();
-        for (const tObj of built) {
-          newLiveIds.add(tObj.rawId);
-          if (state.firstLoadDone && !state.knownLiveIds.has(tObj.rawId)) {
+        const newIds = new Set();
+        for (const t of built) {
+          newIds.add(t.rawId);
+          if (state.firstLoadDone && !state.knownLiveIds.has(t.rawId)) {
             playPing();
-            showToast(tObj);
+            showToast(t);
           }
         }
-        state.knownLiveIds = newLiveIds;
+        state.knownLiveIds = newIds;
         state.firstLoadDone = true;
         state.liveTargets = built;
-
-        setApiStatus("ok", built.length === 0 ? "API онлайн · целей нет" : `API онлайн · ${built.length} цел.`);
+        setApiStatus(true, built.length === 0 ? "Онлайн · цілей немає" : `Онлайн · ${built.length} ціл.`);
         renderTargetList();
-      } catch (err) {
-        console.error("Ошибка загрузки /targets:", err);
-        setApiStatus(state.demoEnabled ? "demo" : "err", state.demoEnabled ? "ДЕМО-режим (API недоступен)" : "Ошибка API");
-        if (!isAuto) renderTargetList();
+        renderFeedChat();
+      } catch (_) {
+        setApiStatus(false, "Немає зв'язку з API");
+        renderTargetList();
       }
     }
 
@@ -2781,7 +3021,7 @@
 
       const listEl = document.getElementById("targetList");
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty-msg">Активных целей нет.<br>Нажми <b>«Демо»</b> сверху, чтобы проверить карту.</div>`;
+        listEl.innerHTML = `<div class="empty-msg">Активних цілей немає.<br>Скористайся вкладкою <b>«Спавн»</b> або <b>«+ Ціль»</b>.</div>`;
         return;
       }
 
@@ -2796,19 +3036,19 @@
             <div class="tc-body">
               <div class="tc-head">
                 <span class="tc-name-wrap">
-                  <span class="status-led${tObj.arrived ? " parked" : ""}" data-led-uid="${escapeHtml(tObj.uid)}"></span>
+                  <span class="status-led${tObj.arrived ? " parked" : ""}"></span>
                   <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(tObj.name)}</span>
                 </span>
                 <span class="tc-badges">
                   ${tObj.seenCount > 1 ? `<span class="seen-badge">×${tObj.seenCount}</span>` : ""}
-                  <span class="tc-tag ${tObj.isDemo ? "demo" : "live"}">${tObj.isDemo ? "demo" : "live"}</span>
-                  ${!tObj.isDemo ? `<button class="del-x" data-del-id="${tObj.rawId}" type="button" title="Удалить">✕</button>` : ""}
+                  <span class="tc-tag ${tObj.isLocal ? "local" : "live"}">${tObj.isLocal ? "локально" : "live"}</span>
+                  <button class="del-x" data-del-uid="${escapeHtml(tObj.uid)}" type="button" title="Видалити">✕</button>
                 </span>
               </div>
               <div class="tc-sub">${escapeHtml(tObj.locationName)} · ${escapeHtml(tObj.description)}</div>
               <div class="tc-stats">
                 <span>${tObj.alt}м</span>
-                <span>${tObj.speed} км/ч</span>
+                <span>${tObj.speed} км/год</span>
                 <span>${tObj.bearing}° ${compassName(tObj.bearing)}</span>
                 <span class="ttl-chip ${ttl.cls}">${ttl.text}</span>
               </div>
@@ -2819,10 +3059,10 @@
 
       listEl.querySelectorAll(".target-card").forEach(card => {
         card.addEventListener("click", (e) => {
-          const delBtn = e.target.closest("[data-del-id]");
+          const delBtn = e.target.closest("[data-del-uid]");
           if (delBtn) {
             e.stopPropagation();
-            deleteLiveTarget(Number(delBtn.dataset.delId));
+            removeTargetByUid(delBtn.dataset.delUid);
             return;
           }
           selectTarget(card.dataset.uid, true);
@@ -2848,19 +3088,18 @@
       document.getElementById("telDiag").textContent = `${tObj.routeLenKm} км`;
       document.getElementById("telSeen").textContent = `×${tObj.seenCount}`;
       document.getElementById("telDesc").textContent = tObj.description || "—";
-      document.getElementById("telDeleteBtn").style.display = tObj.isDemo ? "none" : "inline-flex";
       document.getElementById("telFollowBtn").classList.toggle("active", state.followId === uid);
       card.classList.add("open");
 
       if (flyTo) {
-        map.flyTo({ center: [tObj.startLon, tObj.startLat], zoom: Math.max(map.getZoom(), 9.4), pitch: 0, bearing: 0, duration: 600 });
+        map.flyTo({ center: [tObj.startLon, tObj.startLat], zoom: Math.max(map.getZoom(), 11.2), duration: 550 });
       }
       renderTargetList();
     }
 
     function updateTelemetryDynamic(tObj, cur) {
       document.getElementById("telAlt").textContent = `${Math.round(cur.alt)} м`;
-      document.getElementById("telSpeed").textContent = `${tObj.speed} км/ч`;
+      document.getElementById("telSpeed").textContent = `${tObj.speed} км/год`;
       document.getElementById("telCourse").textContent = `${tObj.bearing}° ${compassName(tObj.bearing)}`;
       document.getElementById("telEta").textContent = formatEtaInfo(cur.lat, cur.lon, tObj);
       const ttl = formatTtl(tObj.expiresMs);
@@ -2869,47 +3108,117 @@
       ttlEl.className = "v" + (ttl.cls ? ` ${ttl.cls}` : "");
     }
 
-    async function deleteLiveTarget(id) {
-      try {
-        const res = await fetch(`${API_BASE}/targets/${id}`, { method: "DELETE" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        if (state.selectedId === `live-${id}`) selectTarget(null);
-        await fetchTargets(false);
-      } catch (err) {
-        console.error("Ошибка удаления:", err);
+    async function removeTargetByUid(uid) {
+      if (uid.startsWith("local-")) {
+        state.localTargets = state.localTargets.filter(t => t.uid !== uid);
+        if (state.selectedId === uid) selectTarget(null);
+        renderTargetList();
+        return;
       }
+      const id = Number(uid.replace("live-", ""));
+      try {
+        await fetch(`${API_BASE}/targets/${id}`, { method: "DELETE" });
+        if (state.selectedId === uid) selectTarget(null);
+        await fetchTargets();
+      } catch (_) {}
     }
 
-    /* ЧАТ */
-    function loadChat() {
+    function loadSpawnChat() {
       try {
-        return JSON.parse(localStorage.getItem(CHAT_KEY) || "[]") || [];
+        return JSON.parse(localStorage.getItem(SPAWN_CHAT_KEY) || "[]") || [];
       } catch (_) {
         return [];
       }
     }
-    function saveChat(items) {
+
+    function saveSpawnChat(items) {
       try {
-        localStorage.setItem(CHAT_KEY, JSON.stringify(items.slice(-100)));
+        localStorage.setItem(SPAWN_CHAT_KEY, JSON.stringify(items.slice(-80)));
       } catch (_) {}
     }
-    function renderChat() {
-      const box = document.getElementById("chatMessages");
-      const items = loadChat();
+
+    function pushSpawnMsg(author, text, cls = "") {
+      const items = loadSpawnChat();
+      items.push({
+        author,
+        text,
+        cls,
+        time: new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" })
+      });
+      saveSpawnChat(items);
+      renderSpawnChat();
+    }
+
+    function renderSpawnChat() {
+      const box = document.getElementById("spawnMessages");
+      const items = loadSpawnChat();
       if (items.length === 0) {
-        box.innerHTML = `<div class="empty-msg">Сообщений пока нет.<br>Заметки сохраняются в браузере.</div>`;
+        box.innerHTML = `<div class="empty-msg">Напиши, наприклад:<br><b>«шахед на Малий»</b><br><b>«каб на ГЕС»</b><br><b>«балістика на Вантовий»</b></div>`;
         return;
       }
       box.innerHTML = items.map(m => `
-        <div class="chat-msg${m.me ? " me" : ""}">
-          <div class="chat-msg-meta"><span>${escapeHtml(m.author || "Оператор")}</span><span>${escapeHtml(m.time || "")}</span></div>
+        <div class="chat-msg ${m.cls}">
+          <div class="chat-msg-meta">
+            <span>${escapeHtml(m.author)}</span>
+            <span>${escapeHtml(m.time)}</span>
+          </div>
           <div>${escapeHtml(m.text)}</div>
         </div>
       `).join("");
       box.scrollTop = box.scrollHeight;
     }
 
-    function initTypePicker() {
+    function parseAndSpawnText(text) {
+      const low = text.toLowerCase();
+      let matchedType = null;
+      for (const [name, def] of Object.entries(TARGET_DEFS)) {
+        if (low.includes(name.toLowerCase()) || def.aliases.some(a => low.includes(a))) {
+          matchedType = name;
+          break;
+        }
+      }
+      let matchedLoc = null;
+      for (const loc of state.locations) {
+        if ((loc.aliases || []).some(a => a && low.includes(a)) || low.includes(loc.name.toLowerCase())) {
+          matchedLoc = loc;
+          break;
+        }
+      }
+      if (!matchedType) {
+        pushSpawnMsg("Система", "Не вдалося розпізнати тип цілі (напр. шахед, каб, балістика, fpv).", "err");
+        return;
+      }
+      if (!matchedLoc) {
+        matchedLoc = BUILTIN_LOCATIONS.find(l => l.id === "zp-center");
+      }
+
+      const tObj = buildTargetObject({
+        id: Date.now(),
+        target_type: matchedType,
+        location_name: matchedLoc.name,
+        lat: matchedLoc.lat,
+        lon: matchedLoc.lon,
+        description: text
+      }, true);
+      state.localTargets.unshift(tObj);
+      playPing();
+      pushSpawnMsg("Система", `Заспавнено: ${matchedType} → ${matchedLoc.name}`, "sys");
+      selectTarget(tObj.uid, true);
+    }
+
+    function initTypePickerAndFilter() {
+      const filterSel = document.getElementById("targetFilterSelect");
+      TARGET_NAMES.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        filterSel.appendChild(opt);
+      });
+      filterSel.addEventListener("change", () => {
+        state.filter = filterSel.value;
+        renderTargetList();
+      });
+
       const picker = document.getElementById("typePicker");
       const menu = document.getElementById("pickerMenu");
       const trigger = document.getElementById("pickerTrigger");
@@ -2959,7 +3268,9 @@
         topo: ["lyr-topo"]
       };
       ["lyr-dark-base", "lyr-dark-ref", "lyr-streets", "lyr-sat", "lyr-topo"].forEach(id => {
-        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", (vis[layerKey] || vis.dark).includes(id) ? "visible" : "none");
+        if (map.getLayer(id)) {
+          map.setLayoutProperty(id, "visibility", (vis[layerKey] || vis.dark).includes(id) ? "visible" : "none");
+        }
       });
       document.querySelectorAll("[data-layer]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.layer === layerKey);
@@ -2967,19 +3278,21 @@
       saveSettings();
     }
 
-    function applySavedUiState() {
-      document.getElementById("demoBtn").classList.toggle("active", state.demoEnabled);
-      document.getElementById("snowBtn").classList.toggle("active", state.snowEnabled);
-      document.getElementById("soundBtn").textContent = state.soundEnabled ? "🔊" : "🔇";
-      document.getElementById("soundBtn").classList.toggle("active", state.soundEnabled);
-      document.getElementById("toggleRingsBtn").classList.toggle("active", state.showRings);
-      document.getElementById("toggleLocsBtn").classList.toggle("active", state.showLocs);
-      document.getElementById("toggleTrailsBtn").classList.toggle("active", state.showTrails);
-
-      const rVis = state.showRings ? "visible" : "none";
-      if (map.getLayer("rings-glow")) map.setLayoutProperty("rings-glow", "visibility", rVis);
-      if (map.getLayer("rings-core")) map.setLayoutProperty("rings-core", "visibility", rVis);
-      if (map.getLayer("locs-dots")) map.setLayoutProperty("locs-dots", "visibility", state.showLocs ? "visible" : "none");
+    function toggle3D() {
+      state.is3d = !state.is3d;
+      document.getElementById("toggle3dBtn").classList.toggle("active", state.is3d);
+      if (state.is3d) {
+        map.dragRotate.enable();
+        map.touchPitch.enable();
+        map.touchZoomRotate.enableRotation();
+        map.easeTo({ pitch: 42, duration: 500 });
+      } else {
+        map.dragRotate.disable();
+        map.touchPitch.disable();
+        map.touchZoomRotate.disableRotation();
+        map.easeTo({ pitch: 0, bearing: 0, duration: 400 });
+      }
+      saveSettings();
     }
 
     function bindEvents() {
@@ -2990,26 +3303,12 @@
         });
       });
 
-      document.querySelectorAll("#filterChips .chip").forEach(chip => {
-        chip.addEventListener("click", () => {
-          state.filter = chip.dataset.filter;
-          document.querySelectorAll("#filterChips .chip").forEach(c => c.classList.toggle("active", c === chip));
-          renderTargetList();
-        });
-      });
-
-      document.getElementById("demoBtn").addEventListener("click", (e) => {
-        state.demoEnabled = !state.demoEnabled;
-        state.userDisabledDemo = !state.demoEnabled;
-        e.currentTarget.classList.toggle("active", state.demoEnabled);
-        saveSettings();
-        renderTargetList();
-      });
       document.getElementById("snowBtn").addEventListener("click", (e) => {
         state.snowEnabled = !state.snowEnabled;
         e.currentTarget.classList.toggle("active", state.snowEnabled);
         saveSettings();
       });
+
       document.getElementById("soundBtn").addEventListener("click", (e) => {
         state.soundEnabled = !state.soundEnabled;
         e.currentTarget.textContent = state.soundEnabled ? "🔊" : "🔇";
@@ -3017,71 +3316,46 @@
         if (state.soundEnabled) playPing();
         saveSettings();
       });
+
       document.getElementById("toggleSideBtn").addEventListener("click", () => {
         document.getElementById("sidePanel").classList.toggle("collapsed");
       });
 
-      document.getElementById("refreshBtn").addEventListener("click", () => fetchTargets(false));
-      document.getElementById("clearAllBtn").addEventListener("click", async () => {
-        if (!confirm("Удалить все живые цели из базы?")) return;
-        await fetch(`${API_BASE}/targets`, { method: "DELETE" });
-        selectTarget(null);
-        await fetchTargets(false);
-      });
+      document.getElementById("refreshBtn").addEventListener("click", fetchTargets);
+      document.getElementById("feedRefreshBtn").addEventListener("click", fetchTargets);
 
       document.getElementById("telCloseBtn").addEventListener("click", () => selectTarget(null));
       document.getElementById("telReplayBtn").addEventListener("click", () => {
         if (!state.selectedId) return;
         const tObj = getAllTargetsUnfiltered().find(x => x.uid === state.selectedId);
-        if (tObj) state.flightProgress.set(tObj.uid, { key: getRouteKey(tObj), startedAtMs: performance.now(), forceOnce: true });
+        if (tObj) state.flightProgress.set(tObj.uid, { key: getRouteKey(tObj), startedAtMs: performance.now() });
       });
       document.getElementById("telFollowBtn").addEventListener("click", (e) => {
         state.followId = state.followId === state.selectedId ? null : state.selectedId;
         e.currentTarget.classList.toggle("active", Boolean(state.followId));
       });
       document.getElementById("telDeleteBtn").addEventListener("click", () => {
-        const tObj = getAllTargetsUnfiltered().find(x => x.uid === state.selectedId);
-        if (tObj && !tObj.isDemo) deleteLiveTarget(tObj.rawId);
+        if (state.selectedId) removeTargetByUid(state.selectedId);
       });
 
       document.querySelectorAll("[data-layer]").forEach(btn => {
         btn.addEventListener("click", () => setBaseLayer(btn.dataset.layer));
       });
-      document.getElementById("toggleRingsBtn").addEventListener("click", (e) => {
-        state.showRings = !state.showRings;
-        e.currentTarget.classList.toggle("active", state.showRings);
-        const vis = state.showRings ? "visible" : "none";
-        if (map.getLayer("rings-glow")) map.setLayoutProperty("rings-glow", "visibility", vis);
-        if (map.getLayer("rings-core")) map.setLayoutProperty("rings-core", "visibility", vis);
-        saveSettings();
-      });
-      document.getElementById("toggleLocsBtn").addEventListener("click", (e) => {
-        state.showLocs = !state.showLocs;
-        e.currentTarget.classList.toggle("active", state.showLocs);
-        if (map.getLayer("locs-dots")) map.setLayoutProperty("locs-dots", "visibility", state.showLocs ? "visible" : "none");
-        saveSettings();
-      });
-      document.getElementById("toggleTrailsBtn").addEventListener("click", (e) => {
-        state.showTrails = !state.showTrails;
-        e.currentTarget.classList.toggle("active", state.showTrails);
-        saveSettings();
-      });
 
-      document.getElementById("overviewBtn").addEventListener("click", () => {
-        state.followId = null;
-        map.flyTo({ center: [35.38, 47.48], zoom: 8.2, pitch: 0, bearing: 0, duration: 600 });
-      });
-      document.getElementById("fitAllBtn").addEventListener("click", () => {
-        const list = getActiveTargets();
-        if (list.length === 0) return;
-        const b = new maplibregl.LngLatBounds();
-        list.forEach(t => b.extend([t.startLon, t.startLat]));
-        map.fitBounds(b, { padding: 90, maxZoom: 10.5, duration: 600 });
-      });
+      document.getElementById("toggle3dBtn").addEventListener("click", toggle3D);
       document.getElementById("zoomInBtn").addEventListener("click", () => map.zoomIn());
       document.getElementById("zoomOutBtn").addEventListener("click", () => map.zoomOut());
 
-      document.getElementById("locationSearch").addEventListener("input", (e) => populateLocationSelect(e.target.value));
+      document.getElementById("rulerBtn").addEventListener("click", (e) => {
+        state.rulerMode = !state.rulerMode;
+        if (!state.rulerMode) state.rulerPoints = [];
+        e.currentTarget.classList.toggle("active", state.rulerMode);
+        document.getElementById("map").classList.toggle("ruler-mode", state.rulerMode);
+      });
+
+      document.getElementById("locationSearch").addEventListener("input", (e) => {
+        populateLocationSelect(e.target.value);
+      });
       document.getElementById("locationSelect").addEventListener("change", (e) => {
         const loc = state.locations.find(l => String(l.id) === e.target.value);
         if (loc) {
@@ -3105,9 +3379,15 @@
       });
 
       map.on("mousemove", (e) => {
-        document.getElementById("cursorCoords").textContent = `LAT ${e.lngLat.lat.toFixed(4)} · LON ${e.lngLat.lng.toFixed(4)}`;
+        document.getElementById("cursorCoords").textContent =
+          `LAT ${e.lngLat.lat.toFixed(4)} · LON ${e.lngLat.lng.toFixed(4)}`;
       });
+
       map.on("click", (e) => {
+        if (state.rulerMode) {
+          state.rulerPoints.push({ lat: e.lngLat.lat, lon: e.lngLat.lng });
+          return;
+        }
         if (state.pickMode === "start") {
           document.getElementById("latInput").value = e.lngLat.lat.toFixed(5);
           document.getElementById("lonInput").value = e.lngLat.lng.toFixed(5);
@@ -3121,81 +3401,53 @@
         }
       });
 
-      document.getElementById("chatForm").addEventListener("submit", (e) => {
+      document.getElementById("spawnForm").addEventListener("submit", (e) => {
         e.preventDefault();
-        const inp = document.getElementById("chatInput");
+        const inp = document.getElementById("spawnInput");
         const text = inp.value.trim();
         if (!text) return;
-        const items = loadChat();
-        items.push({
-          author: "Вы",
-          text,
-          me: true,
-          time: new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" })
-        });
-        saveChat(items);
+        pushSpawnMsg("Ви", text, "me");
         inp.value = "";
-        renderChat();
-      });
-      document.getElementById("chatClearBtn").addEventListener("click", () => {
-        saveChat([]);
-        renderChat();
+        parseAndSpawnText(text);
       });
 
-      document.getElementById("tab-add").addEventListener("submit", async (e) => {
+      document.getElementById("spawnClearBtn").addEventListener("click", () => {
+        saveSpawnChat([]);
+        renderSpawnChat();
+      });
+
+      document.getElementById("tab-add").addEventListener("submit", (e) => {
         e.preventDefault();
         const msgEl = document.getElementById("formMsg");
         msgEl.className = "form-msg";
-        msgEl.textContent = "Отправка...";
-
         const lat = parseFloat(document.getElementById("latInput").value);
         const lon = parseFloat(document.getElementById("lonInput").value);
-        const locId = document.getElementById("locationSelect").value;
-        const dLat = document.getElementById("destLatInput").value;
-        const dLon = document.getElementById("destLonInput").value;
-        const mode = document.getElementById("flightModeSelect").value;
-        const alt = document.getElementById("altInput").value;
-        const speed = document.getElementById("speedInput").value;
-        const bearing = document.getElementById("bearingInput").value;
-        const userDesc = document.getElementById("descInput").value.trim();
-
-        const metaParts = [];
-        if (userDesc) metaParts.push(userDesc);
-        if (mode !== "auto") metaParts.push(`траект=${mode}`);
-        if (dLat && dLon) metaParts.push(`цель=${dLat},${dLon}`);
-        else metaParts.push(`курс=${bearing}`);
-        if (alt) metaParts.push(`выс=${alt}`);
-        if (speed) metaParts.push(`скор=${speed}`);
-
-        const payload = {
-          target_type: state.selectedType,
-          description: metaParts.join(" | "),
-          source_channel: document.getElementById("channelInput").value.trim() || "manual",
-          status: document.getElementById("statusSelect").value
-        };
-        if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
-          payload.lat = lat;
-          payload.lon = lon;
-        } else if (locId) {
-          payload.location_id = Number(locId);
-        } else {
-          msgEl.textContent = "Выбери локацию или укажи координаты.";
+        if (Number.isNaN(lat) || Number.isNaN(lon)) {
+          msgEl.textContent = "Оберіть локацію або вкажіть координати.";
           return;
         }
-
-        try {
-          const res = await fetch(`${API_BASE}/targets`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          msgEl.className = "form-msg ok";
-          msgEl.textContent = "Цель добавлена!";
-          await fetchTargets(false);
-        } catch (err) {
-          msgEl.textContent = `Ошибка: ${err.message}`;
-        }
+        const tObj = buildTargetObject({
+          id: Date.now(),
+          target_type: state.selectedType,
+          lat,
+          lon,
+          location_name: `${lat.toFixed(3)}, ${lon.toFixed(3)}`,
+          description: [
+            document.getElementById("descInput").value.trim(),
+            document.getElementById("flightModeSelect").value !== "auto"
+              ? `траект=${document.getElementById("flightModeSelect").value}`
+              : "",
+            (document.getElementById("destLatInput").value && document.getElementById("destLonInput").value)
+              ? `цель=${document.getElementById("destLatInput").value},${document.getElementById("destLonInput").value}`
+              : `курс=${document.getElementById("bearingInput").value}`,
+            `вис=${document.getElementById("altInput").value}`,
+            `скор=${document.getElementById("speedInput").value}`
+          ].filter(Boolean).join(" | ")
+        }, true);
+        state.localTargets.unshift(tObj);
+        msgEl.className = "form-msg ok";
+        msgEl.textContent = "Ціль запущено!";
+        selectTarget(tObj.uid, true);
       });
     }
 
@@ -3206,24 +3458,23 @@
     tickClock();
     setInterval(tickClock, 1000);
 
-    initTypePicker();
+    initTypePickerAndFilter();
     bindEvents();
-    renderChat();
+    renderSpawnChat();
 
     map.on("load", () => {
       state.mapLoaded = true;
       setBaseLayer(state.baseLayer);
-      applySavedUiState();
+      document.getElementById("toggle3dBtn").classList.toggle("active", state.is3d);
+      document.getElementById("snowBtn").classList.toggle("active", state.snowEnabled);
+      document.getElementById("soundBtn").textContent = state.soundEnabled ? "🔊" : "🔇";
+      document.getElementById("soundBtn").classList.toggle("active", state.soundEnabled);
       fetchLocations();
-      fetchTargets(false);
+      fetchTargets();
       requestAnimationFrame(loop);
     });
 
-    setInterval(() => {
-      if (document.getElementById("autoRefresh").checked) {
-        fetchTargets(true);
-      }
-    }, 5000);
+    setInterval(fetchTargets, 7000);
   </script>
 </body>
 </html>
