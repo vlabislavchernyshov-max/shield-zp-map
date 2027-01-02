@@ -1528,7 +1528,7 @@
 
     <form class="tab-content" id="tab-add">
       <div class="form-row">
-        <label class="field-lbl">Тип цілі (18 тактичних іконок)</label>
+        <label class="field-lbl">Тип цілі (15 тактичних іконок)</label>
         <div class="type-picker" id="typePicker">
           <button class="picker-trigger" id="pickerTrigger" type="button">
             <span class="picker-trigger-icon" id="pickerTriggerIcon"></span>
@@ -1558,12 +1558,10 @@
       <div class="form-row">
         <label class="field-lbl">Траєкторія польоту</label>
         <select id="flightModeSelect">
-          <option value="straight">Прямий курс (без вигинів)</option>
+          <option value="straight">Прямий курс (єдиний)</option>
           <option value="static">На місці (без курсу)</option>
-          <option value="curve">Дуга / маневр</option>
-          <option value="ballistic">Балістична / пікірування</option>
-          <option value="zigzag">Зигзаг / ухилення</option>
           <option value="orbit">Баражування (коло)</option>
+          <option value="ballistic">Балістична / пікірування</option>
         </select>
       </div>
 
@@ -1670,7 +1668,7 @@
         <div class="v wide" id="telEta">—</div>
       </div>
       <div class="tel-cell">
-        <div class="k">Підтверджень</div>
+        <div class="k">Кількість</div>
         <div class="v gold" id="telSeen">—</div>
       </div>
       <div class="tel-cell">
@@ -1762,7 +1760,21 @@
       { id: "zp-borod", name: "Бородінський", kind: "suburb", rank: 89, lat: 47.8875, lon: 35.0805, aliases: ["бородінський", "бородинский", "бородок"] },
       { id: "zp-khortytsia", name: "о. Хортиця", kind: "landmark", rank: 92, lat: 47.8330, lon: 35.0950, aliases: ["хортиця", "хортица"] },
       { id: "zp-vokzal", name: "Запоріжжя-1", kind: "station", rank: 90, lat: 47.7985, lon: 35.1820, aliases: ["вокзал", "запоріжжя-1", "зп1", "зп-1"] },
+      { id: "zp-mokryanka", name: "Мокрянка", kind: "suburb", rank: 89, lat: 47.8480, lon: 35.2225, aliases: ["мокрянка", "макрянка"] },
+      { id: "zp-dd", name: "Дмитрова (ДД)", kind: "suburb", rank: 89, lat: 47.8442, lon: 35.2385, aliases: ["дмитрова", "дд", "димитрова"] },
+      { id: "zp-mostozagin", name: "Мостозагін", kind: "landmark", rank: 91, lat: 47.8045, lon: 35.1155, aliases: ["мостозагін", "мостоотряд", "мостозагин"] },
+      { id: "zp-rozumivka", name: "Розумівка", kind: "village", rank: 84, lat: 47.7422, lon: 35.1292, aliases: ["розумівка", "разумовка"] },
+      { id: "zp-konivske", name: "Конівське (Канівське)", kind: "village", rank: 84, lat: 47.7010, lon: 35.1610, aliases: ["конівське", "канівське", "коневское", "каневское"] },
+      { id: "zp-lisovirka", name: "Лісовірка", kind: "village", rank: 80, lat: 47.6580, lon: 35.1580, aliases: ["лісовірка", "лесовирка"] },
+      { id: "zp-mala-katerynivka", name: "Мала Катеринівка", kind: "village", rank: 85, lat: 47.6562, lon: 35.2494, aliases: ["мала катеринівка", "малая катериновка"] },
+      { id: "zp-ruslo", name: "Русло Дніпра", kind: "landmark", rank: 83, lat: 47.6400, lon: 35.1900, aliases: ["русло", "русла"] },
+      { id: "zp-novomykhailivka", name: "Новомихайлівка", kind: "village", rank: 87, lat: 47.7520, lon: 35.3420, aliases: ["новомихайлівка", "новомихайловка"] },
       { id: "zp-vasylivka", name: "Василівка", kind: "town", rank: 88, lat: 47.4426, lon: 35.2768, aliases: ["василівка", "васильевка", "василів"] },
+      { id: "zp-pryshyb", name: "Пришиб", kind: "town", rank: 82, lat: 47.2597, lon: 35.3189, aliases: ["пришиб"] },
+      { id: "zp-molochansk", name: "Молочанськ", kind: "town", rank: 82, lat: 47.2067, lon: 35.5964, aliases: ["молочанськ", "молочанск"] },
+      { id: "zp-tokmak", name: "Токмак", kind: "town", rank: 84, lat: 47.2514, lon: 35.7064, aliases: ["токмак"] },
+      { id: "zp-melitopol", name: "Мелітополь", kind: "town", rank: 86, lat: 46.8489, lon: 35.3653, aliases: ["мелітополь", "мелитополь"] },
+      { id: "zp-pryazovske", name: "Приазовське", kind: "town", rank: 80, lat: 46.7336, lon: 35.6361, aliases: ["приазовське", "приазовское"] },
       { id: "zp-center", name: "Запоріжжя (Центр)", kind: "city", rank: 100, lat: 47.8388, lon: 35.1396, aliases: ["запоріжжя", "запорожье", "центр", "зп"] }
     ];
 
@@ -1783,8 +1795,8 @@
         aliases: ["shahed", "шахед", "шахеди", "шахеды", "шахет", "геран", "geran", "бпла шахед"]
       },
       "Невідомий БпЛА": {
-        cat: "uav", color: "#94a3b8", glow: "rgba(148,163,184,0.45)", alt: 900, speed: 150, mode: "straight",
-        aliases: ["невідомий", "неизвестн", "unknown", "бпла", "uav", "дрон"]
+        cat: "uav", color: "#94a3b8", glow: "rgba(148,163,184,0.45)", alt: 900, speed: 110, mode: "straight",
+        aliases: ["невідомий", "неизвестн", "unknown", "бпла", "uav", "дрон", "невстановлений"]
       },
       "FPV-дрон": {
         cat: "uav", color: "#ef4444", glow: "rgba(239,68,68,0.5)", alt: 140, speed: 95, mode: "straight",
@@ -1807,7 +1819,7 @@
         aliases: ["бандерол"]
       },
       "КАБ": {
-        cat: "missile", color: "#a3e635", glow: "rgba(163,230,53,0.4)", alt: 6500, speed: 680, mode: "straight",
+        cat: "missile", color: "#a3e635", glow: "rgba(163,230,53,0.4)", alt: 7000, speed: 600, mode: "straight",
         aliases: ["каб", "каби", "кабы", "фаб", "fab", "умпк", "авіабомб"]
       },
       "Ракета": {
@@ -1826,25 +1838,13 @@
         cat: "artillery", color: "#fb923c", glow: "rgba(251,146,60,0.45)", alt: 3200, speed: 1400, mode: "ballistic",
         aliases: ["артил", "снаряд", "обстріл", "artillery"]
       },
-      "Су-30": {
-        cat: "air", color: "#7da2ce", glow: "rgba(125,162,206,0.48)", alt: 9600, speed: 1120, mode: "straight",
-        aliases: ["су-30", "су30", "su-30", "su30"]
-      },
       "Су-34": {
         cat: "air", color: "#60a5fa", glow: "rgba(96,165,250,0.52)", alt: 8800, speed: 980, mode: "straight",
-        aliases: ["су-34", "су34", "su-34", "su34"]
+        aliases: ["су-34", "су34", "su-34", "su34", "літак", "самолет", "борт", "авіац", "авиац", "тактична", "су-30", "су30", "су-57", "су57"]
       },
       "Су-35": {
         cat: "air", color: "#93c5fd", glow: "rgba(147,197,253,0.48)", alt: 10500, speed: 1250, mode: "straight",
-        aliases: ["су-35", "су35", "su-35", "su35"]
-      },
-      "Су-57": {
-        cat: "air", color: "#67e8f9", glow: "rgba(103,232,249,0.46)", alt: 11800, speed: 1400, mode: "straight",
-        aliases: ["су-57", "су57", "su-57", "su57"]
-      },
-      "Авіація": {
-        cat: "air", color: "#94a3b8", glow: "rgba(148,163,184,0.48)", alt: 8200, speed: 900, mode: "straight",
-        aliases: ["авіац", "авиац", "літак", "самолет", "тактична", "миг", "міг"]
+        aliases: ["су-35", "су35", "su-35", "su35", "прикриття", "акватор"]
       }
     };
 
@@ -1871,6 +1871,10 @@
         return { canonical: s, ...TARGET_DEFS[s] };
       }
       const low = s.toLowerCase();
+      // Приоритет для Су-35 если указано прикриття/акваторія
+      if (/(прикритт|прикрыт|акватор|су-?35|su-?35)/i.test(low)) {
+        return { canonical: "Су-35", ...TARGET_DEFS["Су-35"] };
+      }
       for (const [name, def] of Object.entries(TARGET_DEFS)) {
         if (low === name.toLowerCase() || def.aliases.some(a => low.includes(a))) {
           return { canonical: name, ...def };
@@ -2047,24 +2051,6 @@
             <line x1="18" y1="10.5" x2="18" y2="25" stroke="#dbe5cc" stroke-width="0.8" opacity="0.45"/>
           </svg>`;
 
-        case "Су-30":
-          return `<svg viewBox="0 0 40 40" ${wh}>
-            <path d="M20 2.2 C21.9 5.5 22.3 9.5 22.4 11.4 L25.5 13.4 L24.2 15.2 L22.5 15 L36.8 25 L36.6 27.6 L24.8 25.4 L24.3 28.4 L29.6 32.8 L29.4 35 L23.2 32.6 L22.2 31.6 L22.2 34.6 L20.4 34.6 L20 33.4 L19.6 34.6 L17.8 34.6 L17.8 31.6 L16.8 32.6 L10.6 35 L10.4 32.8 L15.7 28.4 L15.2 25.4 L3.4 27.6 L3.2 25 L17.5 15 L15.8 15.2 L14.5 13.4 L17.6 11.4 C17.7 9.5 18.1 5.5 20 2.2 Z"
-                  fill="url(#gJetSlate)" stroke="#1e293b" stroke-width="0.85" stroke-linejoin="round"/>
-            <ellipse cx="20" cy="11.2" rx="1.5" ry="4.4" fill="#0f172a" stroke="#94a3b8" stroke-width="0.45"/>
-            <line x1="18.2" y1="17" x2="18.2" y2="31.5" stroke="#cbd5e1" stroke-width="0.55" opacity="0.45"/>
-            <line x1="21.8" y1="17" x2="21.8" y2="31.5" stroke="#cbd5e1" stroke-width="0.55" opacity="0.45"/>
-          </svg>`;
-
-        case "Су-34":
-          return `<svg viewBox="0 0 40 40" ${wh}>
-            <path d="M20 2 C22.8 4 23.4 7.8 23.4 11.2 L26.5 13.2 L25.2 15.2 L23.3 15.2 L37.2 24.8 L37 27.6 L25 25.5 L24.5 28.6 L29.8 33 L29.5 35.2 L23.3 32.8 L22.2 31.6 L22.2 34.4 L20.9 34.4 L20 37.8 L19.1 34.4 L17.8 34.4 L17.8 31.6 L16.7 32.8 L10.5 35.2 L10.2 33 L15.5 28.6 L15 25.5 L3 27.6 L2.8 24.8 L16.7 15.2 L14.8 15.2 L13.5 13.2 L16.6 11.2 C16.6 7.8 17.2 4 20 2 Z"
-                  fill="url(#gJetBlue)" stroke="#1e293b" stroke-width="0.88" stroke-linejoin="round"/>
-            <rect x="17.5" y="7.2" width="5" height="5.2" rx="2.1" fill="#0f172a" stroke="#93c5fd" stroke-width="0.45"/>
-            <line x1="17.8" y1="18" x2="17.8" y2="31.5" stroke="#bae6fd" stroke-width="0.55" opacity="0.45"/>
-            <line x1="22.2" y1="18" x2="22.2" y2="31.5" stroke="#bae6fd" stroke-width="0.55" opacity="0.45"/>
-          </svg>`;
-
         case "Су-35":
           return `<svg viewBox="0 0 40 40" ${wh}>
             <path d="M20 2.2 L22.6 10.6 L36.8 24.4 L36.5 27.2 L24.5 25.4 L24.1 28.6 L29.8 33 L29.5 35.2 L23.1 32.8 L22 31.6 L22 34.8 L20.4 34.8 L20 33.2 L19.6 34.8 L18 34.8 L18 31.6 L16.9 32.8 L10.5 35.2 L10.2 33 L15.9 28.6 L15.5 25.4 L3.5 27.2 L3.2 24.4 L17.4 10.6 Z"
@@ -2074,24 +2060,14 @@
             <line x1="21.8" y1="15.8" x2="21.8" y2="32" stroke="#e2e8f0" stroke-width="0.55" opacity="0.4"/>
           </svg>`;
 
-        case "Су-57":
-          return `<svg viewBox="0 0 40 40" ${wh}>
-            <path d="M20 2.2 L24.2 10.2 L37.4 22.8 L34.2 27.8 L24.5 26.8 L30.6 32.2 L27 34.8 L22.2 31.6 L20.8 34.8 L19.2 34.8 L17.8 31.6 L13 34.8 L9.4 32.2 L15.5 26.8 L5.8 27.8 L2.6 22.8 L15.8 10.2 Z"
-                  fill="url(#gStealth)" stroke="#94a3b8" stroke-width="0.95" stroke-linejoin="round"/>
-            <polygon points="20,6 23.2,12.5 32.2,22.2 20,25.5 7.8,22.2 16.8,12.5" fill="rgba(148,163,184,0.16)"/>
-            <ellipse cx="20" cy="11.2" rx="1.45" ry="3.6" fill="#090d16" stroke="#7dd3fc" stroke-width="0.45"/>
-          </svg>`;
-
-        case "Авіація":
+        case "Су-34":
         default:
           return `<svg viewBox="0 0 40 40" ${wh}>
-            <polygon points="20,13 9.8,29.5 30.2,29.5" fill="none" stroke="rgba(148,163,184,0.38)" stroke-width="1"/>
-            <path d="M20 4.5 L26.6 16.5 L22.4 15.2 L20 16.8 L17.6 15.2 L13.4 16.5 Z"
-                  fill="url(#gSteelWing)" stroke="#1e293b" stroke-width="0.7" stroke-linejoin="round"/>
-            <path d="M11 21 L17.2 32.6 L13.2 31.3 L11 32.9 L8.8 31.3 L4.8 32.6 Z"
-                  fill="url(#gSteelWing)" stroke="#1e293b" stroke-width="0.7" stroke-linejoin="round"/>
-            <path d="M29 21 L35.2 32.6 L31.2 31.3 L29 32.9 L26.8 31.3 L22.8 32.6 Z"
-                  fill="url(#gSteelWing)" stroke="#1e293b" stroke-width="0.7" stroke-linejoin="round"/>
+            <path d="M20 2 C22.8 4 23.4 7.8 23.4 11.2 L26.5 13.2 L25.2 15.2 L23.3 15.2 L37.2 24.8 L37 27.6 L25 25.5 L24.5 28.6 L29.8 33 L29.5 35.2 L23.3 32.8 L22.2 31.6 L22.2 34.4 L20.9 34.4 L20 37.8 L19.1 34.4 L17.8 34.4 L17.8 31.6 L16.7 32.8 L10.5 35.2 L10.2 33 L15.5 28.6 L15 25.5 L3 27.6 L2.8 24.8 L16.7 15.2 L14.8 15.2 L13.5 13.2 L16.6 11.2 C16.6 7.8 17.2 4 20 2 Z"
+                  fill="url(#gJetBlue)" stroke="#1e293b" stroke-width="0.88" stroke-linejoin="round"/>
+            <rect x="17.5" y="7.2" width="5" height="5.2" rx="2.1" fill="#0f172a" stroke="#93c5fd" stroke-width="0.45"/>
+            <line x1="17.8" y1="18" x2="17.8" y2="31.5" stroke="#bae6fd" stroke-width="0.55" opacity="0.45"/>
+            <line x1="22.2" y1="18" x2="22.2" y2="31.5" stroke="#bae6fd" stroke-width="0.55" opacity="0.45"/>
           </svg>`;
       }
     }
@@ -2269,12 +2245,9 @@
       return {
         static: "На місці",
         straight: "Пряма",
-        curve: "Дуга",
         ballistic: "Балістика",
-        glide: "Плануючий",
-        zigzag: "Зигзаг",
-        orbit: "Баражування"
-      }[mode] || mode;
+        orbit: "Кружляє"
+      }[mode] || "Пряма";
     }
 
     function offsetLatLon(lat, lon, bearingDeg, distKm) {
@@ -2328,11 +2301,6 @@
       ].join("|");
     }
 
-    function easeOutDecel(p) {
-      const x = Math.min(Math.max(p, 0), 1);
-      return 1 - Math.pow(1 - x, 2.0);
-    }
-
     function formatTime(iso) {
       if (!iso) return "—";
       const d = new Date(iso);
@@ -2373,12 +2341,19 @@
         alt: def.alt,
         speed: def.speed,
         mode: null,
-        curve: 0.24,
         dest: null,
-        isFalling: false
+        isFalling: false,
+        qty: 1
       };
-      if (/(падає|падает|падіння|падение|збито|сбит|пікірує|пикирует|знижується|снижается|приліт|прилет)/i.test(raw)) {
+
+      // Падіння тільки коли явно написано "падає / падають / падіння / знижується"
+      if (/(падає|падают|падает|падіння|падение|знижується|снижается)/i.test(raw)) {
         meta.isFalling = true;
+      }
+
+      // Якщо явно написано "кружляє / баражує" — реальна орбіта
+      if (/(кружляє|кружит|баражує|барражирует|кругом|накручує)/i.test(raw)) {
+        meta.mode = "orbit";
       }
 
       const mB = raw.match(/курс\s*[:=]\s*(\d{1,3})/i);
@@ -2388,11 +2363,16 @@
       const mS = raw.match(/скор\s*[:=]\s*(\d+)/i);
       if (mS) meta.speed = Number(mS[1]);
       const mM = raw.match(/траект\s*[:=]\s*([a-z]+)/i);
-      if (mM) meta.mode = mM[1].toLowerCase();
-      const mC = raw.match(/крив\s*[:=]\s*(-?\d+(?:\.\d+)?)/i);
-      if (mC) meta.curve = Number(mC[1]);
+      if (mM) {
+        const parsedMode = mM[1].toLowerCase();
+        meta.mode = ["static", "straight", "ballistic", "orbit"].includes(parsedMode) ? parsedMode : "straight";
+      }
       const mD = raw.match(/цель\s*[:=]\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i);
       if (mD) meta.dest = { lat: Number(mD[1]), lon: Number(mD[2]) };
+
+      // Кількість тільки якщо явно вказана в мета-тегах або числом на початку
+      const mQ = raw.match(/кільк\s*[:=]\s*(\d{1,2})/i) || raw.match(/qty\s*[:=]\s*(\d{1,2})/i);
+      if (mQ) meta.qty = Math.max(1, Number(mQ[1]));
 
       if (meta.bearing === null) {
         const low = raw.toLowerCase();
@@ -2409,7 +2389,7 @@
       meta.cleanDesc = raw
         .split("|")
         .map(s => s.trim())
-        .filter(s => s && !/^(курс|выс|вис|скор|траект|крив|цель)\s*[:=]/i.test(s))
+        .filter(s => s && !/^(курс|выс|вис|скор|траект|крив|цель|кільк|qty)\s*[:=]/i.test(s))
         .join(" · ");
 
       return meta;
@@ -2439,31 +2419,29 @@
         const dLon = (endLon - startLon) * Math.cos((((startLat + endLat) / 2) * Math.PI) / 180);
         const dLat = endLat - startLat;
         bearing = ((Math.atan2(dLon, dLat) * 180) / Math.PI + 360) % 360;
-        if (!mode || !["straight", "curve", "ballistic", "glide", "zigzag", "orbit", "static"].includes(mode)) {
-          mode = "straight";
-        }
+        mode = mode === "ballistic" ? "ballistic" : "straight";
       } else if (bearing !== null) {
-        if (!mode || !["straight", "curve", "ballistic", "glide", "zigzag", "orbit", "static"].includes(mode)) {
-          mode = "straight";
-        }
-        const legKm = mode === "ballistic" ? 42 : mode === "glide" ? 30 : def.cat === "air" ? 50 : 20;
+        mode = mode === "ballistic" ? "ballistic" : "straight";
+        const legKm = mode === "ballistic" ? 42 : def.cat === "air" ? 50 : def.canonical === "КАБ" ? 30 : 20;
         const dest = offsetLatLon(startLat, startLon, bearing, legKm);
         endLat = dest.lat;
         endLon = dest.lon;
       } else {
-        mode = mode === "orbit" ? "orbit" : "static";
+        mode = "static";
         endLat = lat;
         endLon = lon;
       }
 
-      const routeLenKm = mode === "static" ? 0 : Math.max(distanceKm(startLat, startLon, endLat, endLon), 4);
+      const routeLenKm = mode === "static" || mode === "orbit"
+        ? 0
+        : Math.max(distanceKm(startLat, startLon, endLat, endLon), 0.5);
+
+      // Реальний час польоту за швидкістю (без прискорень за секунду!)
       const cycleSec = mode === "orbit"
-        ? 18
-        : mode === "ballistic"
-          ? 7.5
-          : mode === "glide"
-            ? 9.5
-            : Math.min(Math.max((routeLenKm / Math.max(parsed.speed, 90)) * 3600 * 0.045, 11), 24);
+        ? 28
+        : mode === "static"
+          ? 0
+          : Math.max((routeLenKm / Math.max(parsed.speed, 30)) * 3600, 8);
 
       const idKey = isLocal ? `local-${raw.id}` : `live-${raw.id}`;
       let hash = 0;
@@ -2471,22 +2449,25 @@
         hash = (hash * 31 + idKey.charCodeAt(i)) % 997;
       }
 
-      const seenCount = Math.max(1, Number(raw.seen_count) || 1);
+      // Не використовуємо seen_count як кількість (щоб не було ложного x1, x2, x3)
+      const explicitQty = Math.max(1, Number(raw.qty || raw.count || parsed.qty || 1));
       const expiresMs = raw.expires_at ? parseApiTimestamp(raw.expires_at) : null;
+      const createdMs = parseApiTimestamp(raw.updated_at || raw.created_at) || Date.now();
 
       return {
         uid: idKey,
         rawId: raw.id,
         isLocal,
-        name: raw.target_type,
+        name: def.canonical,
         canonical: def.canonical,
         cat: def.cat,
         color: def.color,
         glow: def.glow,
         locationName: raw.location_name || `${lat.toFixed(3)}, ${lon.toFixed(3)}`,
         description: parsed.cleanDesc || "—",
-        seenCount,
+        qty: explicitQty,
         expiresMs,
+        createdMs,
         status: raw.status || "active",
         time: raw.updated_at || raw.created_at || new Date().toISOString(),
         startLat,
@@ -2497,9 +2478,7 @@
         alt: parsed.alt,
         speed: parsed.speed,
         mode,
-        curve: parsed.curve,
-        orbitRadiusKm: def.canonical === "FPV-дрон" ? 3.5 : 5.2,
-        waves: 2.2,
+        orbitRadiusKm: def.canonical === "FPV-дрон" ? 2.2 : 4.2,
         cycleSec,
         phase: hash / 997,
         arrived: mode === "static",
@@ -2510,9 +2489,9 @@
     }
 
     function evaluateRoute(tObj, tRaw) {
-      const { startLat, startLon, endLat, endLon, mode, alt, curve, orbitRadiusKm, waves } = tObj;
+      const { startLat, startLon, endLat, endLon, mode, alt, orbitRadiusKm, isFalling, canonical } = tObj;
       if (mode === "static") {
-        return { lat: startLat, lon: startLon, alt };
+        return { lat: startLat, lon: startLon, alt: isFalling ? Math.max(0, alt * 0.2) : alt };
       }
 
       const t = mode === "orbit"
@@ -2527,69 +2506,33 @@
         return {
           lat: startLat + Math.sin(ang) * rLat * 0.85,
           lon: startLon + Math.cos(ang) * rLon,
-          alt: alt * (0.94 + 0.06 * Math.sin(ang * 2))
+          alt: isFalling ? Math.max(20, alt * (1 - t)) : alt
         };
       }
 
       const dLat = endLat - startLat;
       const dLon = endLon - startLon;
-      const midLat = (startLat + endLat) / 2;
-      const midLon = (startLon + endLon) / 2;
-      const cosLat = Math.cos((midLat * Math.PI) / 180);
-
-      const vx = dLon * cosLat;
-      const vy = dLat;
-      const len = Math.hypot(vx, vy) || 0.001;
-      const nx = (-vy / len) / cosLat;
-      const ny = vx / len;
-
-      if (mode === "curve") {
-        const off = curve * len;
-        const cLat = midLat + ny * off;
-        const cLon = midLon + nx * off;
-        const u = 1 - t;
-        return {
-          lat: u * u * startLat + 2 * u * t * cLat + t * t * endLat,
-          lon: u * u * startLon + 2 * u * t * cLon + t * t * endLon,
-          alt: alt * (0.92 + 0.12 * Math.sin(Math.PI * t))
-        };
-      }
-
-      if (mode === "zigzag") {
-        const arcOff = curve * 0.35 * len;
-        const baseLat = startLat + dLat * t + ny * arcOff * Math.sin(Math.PI * t);
-        const baseLon = startLon + dLon * t + nx * arcOff * Math.sin(Math.PI * t);
-        const env = Math.sin(Math.PI * t);
-        const weave = Math.sin(t * Math.PI * 2 * waves) * 0.09 * len * env;
-        return {
-          lat: baseLat + ny * weave,
-          lon: baseLon + nx * weave,
-          alt: alt * (0.88 + 0.16 * Math.sin(t * Math.PI * 4))
-        };
-      }
 
       if (mode === "ballistic") {
-        const slight = 0.06 * len * Math.sin(Math.PI * t);
         return {
-          lat: startLat + dLat * t + ny * slight,
-          lon: startLon + dLon * t + nx * slight,
+          lat: startLat + dLat * t,
+          lon: startLon + dLon * t,
           alt: Math.max(40, alt * 4 * t * (1 - t))
         };
       }
 
-      if (mode === "glide") {
-        const slight = curve * 0.2 * len * Math.sin(Math.PI * t);
-        return {
-          lat: startLat + dLat * t + ny * slight,
-          lon: startLon + dLon * t + nx * slight,
-          alt: Math.max(30, alt * Math.pow(1 - t, 0.85))
-        };
+      // Прямий курс — КАБ плавно знижується по висоті до цілі, а реальне падіння до 0 тільки при isFalling
+      let curAlt = alt;
+      if (isFalling) {
+        curAlt = Math.max(0, alt * (1 - t));
+      } else if (canonical === "КАБ") {
+        curAlt = Math.max(300, alt * (1 - t * 0.85));
       }
 
       return {
         lat: startLat + dLat * t,
         lon: startLon + dLon * t,
-        alt: alt * (0.96 + 0.04 * Math.sin(Math.PI * t))
+        alt: curAlt
       };
     }
 
@@ -2736,6 +2679,7 @@
       const active = getActiveTargets();
       const aliveIds = new Set();
       const tNowSec = nowMs / 1000;
+      const wallNowMs = Date.now();
       let followPos = null;
 
       for (const tObj of active) {
@@ -2747,19 +2691,21 @@
         let arrived = tObj.mode === "static";
 
         if (tObj.mode === "orbit") {
-          t = ((tNowSec / tObj.cycleSec) + tObj.phase) % 1;
+          t = ((tNowSec / Math.max(tObj.cycleSec, 1)) + tObj.phase) % 1;
         } else if (tObj.mode !== "static") {
-          if (!flight || flight.key !== routeKey) {
-            flight = { key: routeKey, startedAtMs: nowMs };
-            state.flightProgress.set(tObj.uid, flight);
+          // Если пользователь нажал «Повтор», используем manual startedAtMs, иначе считаем честно от времени создания цели
+          let elapsedSec;
+          if (flight && flight.manual && flight.key === routeKey) {
+            elapsedSec = Math.max(0, (nowMs - flight.startedAtMs) / 1000);
+          } else {
+            elapsedSec = Math.max(0, (wallNowMs - tObj.createdMs) / 1000);
           }
-          const elapsedSec = Math.max(0, (nowMs - flight.startedAtMs) / 1000);
-          const rawProgress = elapsedSec / Math.max(tObj.cycleSec, 0.1);
+          const rawProgress = elapsedSec / Math.max(tObj.cycleSec, 1);
           if (rawProgress >= 1) {
             t = 1;
             arrived = true;
           } else {
-            t = easeOutDecel(rawProgress);
+            t = rawProgress; // Равномерное линейное движение по реальной скорости
           }
         }
         tObj.arrived = arrived;
@@ -2769,7 +2715,7 @@
 
         let targetAngle = tObj.bearing !== null ? tObj.bearing : 0;
         if (tObj.mode !== "static") {
-          const dtLook = 0.018;
+          const dtLook = 0.015;
           const lookT = tObj.mode === "orbit" ? (t + dtLook) % 1 : Math.min(1, t + dtLook);
           const backT = tObj.mode === "orbit" ? (t - dtLook + 1) % 1 : Math.max(0, t - dtLook);
           const nextPt = evaluateRoute(tObj, lookT);
@@ -2784,12 +2730,12 @@
           smAngle = targetAngle;
         } else {
           let diff = ((targetAngle - smAngle + 540) % 360) - 180;
-          smAngle += diff * 0.12;
+          smAngle += diff * 0.14;
         }
         state.smoothAngles.set(tObj.uid, smAngle);
 
         if (tObj.mode !== "static") {
-          const steps = 36;
+          const steps = tObj.mode === "orbit" ? 36 : 16;
           ctx.beginPath();
           for (let i = 0; i <= steps; i++) {
             const pt = evaluateRoute(tObj, i / steps);
@@ -2841,11 +2787,12 @@
             : `${Math.round(cur.alt)}м`;
         }
 
+        // Показуємо кількість ТІЛЬКИ якщо вона явно > 1 (без ложних x1, x2, x3 від зміни курсу)
         const seenTag = el.querySelector(".seen-tag");
         if (seenTag) {
-          if (tObj.seenCount > 1) {
+          if (tObj.qty > 1) {
             seenTag.style.display = "inline";
-            seenTag.textContent = `×${tObj.seenCount}`;
+            seenTag.textContent = `×${tObj.qty}`;
           } else {
             seenTag.style.display = "none";
           }
@@ -3010,7 +2957,7 @@
                   <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(tObj.name)}</span>
                 </span>
                 <span class="tc-badges">
-                  ${tObj.seenCount > 1 ? `<span class="seen-badge">×${tObj.seenCount}</span>` : ""}
+                  ${tObj.qty > 1 ? `<span class="seen-badge">×${tObj.qty}</span>` : ""}
                   <span class="tc-tag ${tObj.isLocal ? "local" : "live"}">${tObj.isLocal ? "локально" : "live"}</span>
                   <button class="del-x" data-del-uid="${escapeHtml(tObj.uid)}" type="button" title="Видалити">✕</button>
                 </span>
@@ -3056,7 +3003,7 @@
       document.getElementById("telMetaLine").textContent = `${tObj.locationName} · ${formatTime(tObj.time)}`;
       document.getElementById("telMode").textContent = modeLabel(tObj.mode);
       document.getElementById("telDiag").textContent = tObj.routeLenKm > 0 ? `${tObj.routeLenKm} км` : "0 км";
-      document.getElementById("telSeen").textContent = `×${tObj.seenCount}`;
+      document.getElementById("telSeen").textContent = `${tObj.qty}`;
       document.getElementById("telDesc").textContent = tObj.description || "—";
       document.getElementById("telFollowBtn").classList.toggle("active", state.followId === uid);
       card.classList.add("open");
@@ -3192,7 +3139,8 @@
               location_name: matchedLoc.name,
               lat: matchedLoc.lat + jitterLat,
               lon: matchedLoc.lon + jitterLon,
-              description: line
+              description: line,
+              qty: 1
             }, true);
             state.localTargets.unshift(tObj);
             lastObj = tObj;
@@ -3369,7 +3317,13 @@
       document.getElementById("telReplayBtn").addEventListener("click", () => {
         if (!state.selectedId) return;
         const tObj = getAllTargetsUnfiltered().find(x => x.uid === state.selectedId);
-        if (tObj) state.flightProgress.set(tObj.uid, { key: getRouteKey(tObj), startedAtMs: performance.now() });
+        if (tObj) {
+          state.flightProgress.set(tObj.uid, {
+            key: getRouteKey(tObj),
+            startedAtMs: performance.now(),
+            manual: true
+          });
+        }
       });
       document.getElementById("telFollowBtn").addEventListener("click", (e) => {
         state.followId = state.followId === state.selectedId ? null : state.selectedId;
@@ -3477,6 +3431,7 @@
           lat,
           lon,
           location_name: `${lat.toFixed(3)}, ${lon.toFixed(3)}`,
+          qty: 1,
           description: [
             document.getElementById("descInput").value.trim(),
             `траект=${document.getElementById("flightModeSelect").value}`,
