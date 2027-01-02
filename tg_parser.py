@@ -367,6 +367,7 @@ LAUNCH_CONTEXT_TTL_SEC = 900
 HISTORY_WARMUP_SEC = int(os.getenv("HISTORY_WARMUP_SEC", "600"))
 HISTORY_WARMUP_LIMIT = 80
 TG_MSG_CACHE_MAX = 2000
+POLL_INTERVAL_SEC = 6
 
 DEFAULT_COUNT_TYPE = os.getenv("DEFAULT_COUNT_TYPE", "Реактивний БпЛА").strip()
 DEFAULT_TRACK_TYPE = os.getenv("DEFAULT_TRACK_TYPE", "Реактивний БпЛА").strip()
@@ -512,7 +513,6 @@ SUMMARY_RE = re.compile(
     re.IGNORECASE,
 )
 
-# === НОВЫЕ СПЕЦ-ПАТТЕРНЫ ПОД ТВОИ ПРАВИЛА ===
 AZOV_ONLY_RE = re.compile(r"(?:з|із|зі|над)\s+азовськ\w*\s+мор\w*", re.IGNORECASE)
 LAUNCH_MANEUVER_RE = re.compile(r"(?:пусков\w*\s+маневр\w*|на\s+пусков\w*|пуск(?:и|у)?\s+каб\w*)", re.IGNORECASE)
 SU35_COVER_RE = re.compile(r"(?:су[\s\-–—]?35\s+прикритт\w*|прикритт\w*\s+су[\s\-–—]?35)", re.IGNORECASE)
@@ -2274,11 +2274,6 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
     from telethon import TelegramClient, events
     from telethon.sessions import StringSession
 
-    for logger_name in ("telethon.client.updates", "telethon.network"):
-        tg_logger = logging.getLogger(logger_name)
-        if not any(isinstance(f, _SuppressTelegramNoiseFilter) for f in tg_logger.filters):
-            tg_logger.addFilter(_SuppressTelegramNoiseFilter())
-
     msg_text_hashes: dict[tuple[int, int], str] = {}
     msg_hash_order: deque[tuple[int, int]] = deque(maxlen=1000)
     channel_last_ctx: dict[str, tuple[str, float]] = {}
@@ -2503,6 +2498,7 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
     try:
         while True:
             client = None
+            poll_task = None
             try:
                 if SESSION_STRING:
                     client = TelegramClient(StringSession(SESSION_STRING), API_ID, API_HASH)
@@ -2533,7 +2529,7 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
                         ent = await client.get_entity(ch)
                         valid_chats.append(ent)
                         connected_names.append(ch)
-                        print(f"  ✓ Канал подключён: {ch}", flush=True)
+                        print(f"  ✓ Канал подключён: {ch} (id={ent.id})", flush=True)
                     except Exception as exc:
                         print(f"  ✗ Не удалось подключить {ch}: {exc}", flush=True)
 
@@ -2598,53 +2594,104 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
                     except Exception as exc:
                         print(f"[HIST WARN] {ch_name}: {exc}", flush=True)
 
-                @client.on(events.NewMessage(chats=valid_chats))
+                peer_ids = []
+                for ent in valid_chats:
+                    peer_ids.append(int(ent.id))
+                    try:
+                        peer_ids.append(int(f"-100{ent.id}"))
+                    except Exception:
+                        pass
+
+                @client.on(events.NewMessage(chats=peer_ids))
                 async def new_msg_handler(event):
-                    if not event.raw_text:
+                    raw = event.raw_text or ""
+                    print(f"[RAW NEW] chat={event.chat_id} id={event.id} | {raw[:120]!r}", flush=True)
+                    if not raw.strip():
                         return
-                    chat = await event.get_chat()
-                    channel = (
-                        getattr(chat, "username", None)
-                        or getattr(chat, "title", None)
-                        or str(event.chat_id)
-                    )
-                    reply_id = getattr(event.message, "reply_to_msg_id", None) if getattr(event, "message", None) else None
-                    await handle_message_obj(
-                        chat_id=int(event.chat_id),
-                        msg_id=int(event.id),
-                        channel=channel,
-                        raw_text=event.raw_text,
-                        reply_to_id=int(reply_id) if reply_id else None,
-                        is_edit=False,
-                        source_tag="NEW",
-                        fetch_reply_cb=event.get_reply_message,
-                    )
+                    try:
+                        chat = await event.get_chat()
+                        channel = (
+                            getattr(chat, "username", None)
+                            or getattr(chat, "title", None)
+                            or str(event.chat_id)
+                        )
+                        reply_id = getattr(event.message, "reply_to_msg_id", None) if getattr(event, "message", None) else None
+                        await handle_message_obj(
+                            chat_id=int(event.chat_id),
+                            msg_id=int(event.id),
+                            channel=channel,
+                            raw_text=raw,
+                            reply_to_id=int(reply_id) if reply_id else None,
+                            is_edit=False,
+                            source_tag="NEW",
+                            fetch_reply_cb=event.get_reply_message,
+                        )
+                    except Exception as exc:
+                        print(f"[HANDLER ERROR] {type(exc).__name__}: {exc}", flush=True)
 
-                @client.on(events.MessageEdited(chats=valid_chats))
+                @client.on(events.MessageEdited(chats=peer_ids))
                 async def edit_msg_handler(event):
-                    if not event.raw_text:
+                    raw = event.raw_text or ""
+                    print(f"[RAW EDIT] chat={event.chat_id} id={event.id} | {raw[:120]!r}", flush=True)
+                    if not raw.strip():
                         return
-                    chat = await event.get_chat()
-                    channel = (
-                        getattr(chat, "username", None)
-                        or getattr(chat, "title", None)
-                        or str(event.chat_id)
-                    )
-                    reply_id = getattr(event.message, "reply_to_msg_id", None) if getattr(event, "message", None) else None
-                    await handle_message_obj(
-                        chat_id=int(event.chat_id),
-                        msg_id=int(event.id),
-                        channel=channel,
-                        raw_text=event.raw_text,
-                        reply_to_id=int(reply_id) if reply_id else None,
-                        is_edit=True,
-                        source_tag="EDIT",
-                        fetch_reply_cb=event.get_reply_message,
-                    )
+                    try:
+                        chat = await event.get_chat()
+                        channel = (
+                            getattr(chat, "username", None)
+                            or getattr(chat, "title", None)
+                            or str(event.chat_id)
+                        )
+                        reply_id = getattr(event.message, "reply_to_msg_id", None) if getattr(event, "message", None) else None
+                        await handle_message_obj(
+                            chat_id=int(event.chat_id),
+                            msg_id=int(event.id),
+                            channel=channel,
+                            raw_text=raw,
+                            reply_to_id=int(reply_id) if reply_id else None,
+                            is_edit=True,
+                            source_tag="EDIT",
+                            fetch_reply_cb=event.get_reply_message,
+                        )
+                    except Exception as exc:
+                        print(f"[EDIT HANDLER ERROR] {type(exc).__name__}: {exc}", flush=True)
 
+                async def poll_channels_loop():
+                    while True:
+                        await asyncio.sleep(POLL_INTERVAL_SEC)
+                        for ent, ch_name in zip(valid_chats, connected_names):
+                            try:
+                                msgs = [m async for m in client.iter_messages(ent, limit=6) if m and m.id and m.raw_text]
+                                for m in reversed(msgs):
+                                    cleaned = clean_message_text(m.raw_text)
+                                    if not cleaned:
+                                        continue
+                                    msg_key = (int(ent.id), int(m.id))
+                                    txt_hash = hashlib.md5(cleaned.encode("utf-8")).hexdigest()
+                                    if msg_text_hashes.get(msg_key) == txt_hash:
+                                        continue
+                                    print(f"[RAW POLL] {ch_name} id={m.id} | {m.raw_text[:120]!r}", flush=True)
+                                    msg_dt = m.date.astimezone(timezone.utc) if m.date else datetime.now(timezone.utc)
+                                    await handle_message_obj(
+                                        chat_id=int(ent.id),
+                                        msg_id=int(m.id),
+                                        channel=ch_name,
+                                        raw_text=m.raw_text,
+                                        reply_to_id=int(m.reply_to_msg_id) if m.reply_to_msg_id else None,
+                                        msg_dt=msg_dt,
+                                        is_edit=False,
+                                        source_tag="POLL",
+                                        fetch_reply_cb=m.get_reply_message,
+                                    )
+                            except asyncio.CancelledError:
+                                raise
+                            except Exception as exc:
+                                print(f"[POLL WARN] {ch_name}: {exc}", flush=True)
+
+                poll_task = asyncio.create_task(poll_channels_loop())
                 set_status(state="running", channels=connected_names, last_error=None)
                 print(
-                    f"[PARSER] Слушаю {len(valid_chats)} каналов 24/7 (UTC-режим)...",
+                    f"[PARSER] Слушаю {len(valid_chats)} каналов 24/7 (UTC-режим + polling {POLL_INTERVAL_SEC}s)...",
                     flush=True,
                 )
                 await client.run_until_disconnected()
@@ -2664,6 +2711,9 @@ async def run_parser_service(pool: asyncpg.Pool, status_dict: dict[str, Any] | N
                 set_status(state="reconnecting", last_error=f"{err_name}: {exc}")
                 await asyncio.sleep(30)
             finally:
+                if poll_task is not None:
+                    poll_task.cancel()
+                    await asyncio.gather(poll_task, return_exceptions=True)
                 if client is not None:
                     try:
                         await client.disconnect()
